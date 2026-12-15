@@ -3,6 +3,18 @@
 Companion repository for the preprint *General-Rank Intrinsic Cramér–Rao Lower Bounds and
 Curvature Geometry on Tucker Manifolds* (Samuil Petkov).
 
+<!-- mathematical-illustration -->
+## How can always guessing zero pass a test for bias?
+
+Suppose you want to estimate one entry of a three-dimensional array from noisy samples. The array uses two independent directions along each axis, a constraint called Tucker rank $(2,2,2)$. Here two entries change by $t$ while the target changes by $t^2$. At $t=0$ guessing zero gets the value and the slope right in **every** allowed direction.
+
+What if the estimate must be correct on average at every array of the same rank? The paper uses curvature to strengthen the variance bound for such estimates at any feasible Tucker rank. With 27 independent uniform samples and unit-variance Gaussian noise, the first-order bound here is zero, yet every globally unbiased estimate has variance at least $27/106$.
+
+![Two slices of a rank-(2,2,2) tensor change as the highlighted entry traces a parabola above its horizontal tangent.](docs/intuition/motion.gif)
+
+The curve through the tensor in Proposition 4.5 shows entry values rounded to two decimals along one path, with the variance bounds evaluated at $t=0$. [Reproduce the animation](docs/intuition/make_motion.py)
+<!-- /mathematical-illustration -->
+
 ## Contents
 
 | File | What it is |

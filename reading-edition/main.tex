@@ -1,0 +1,1233 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xurl}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+
+\hypersetup{
+  pdftitle={General-Rank Intrinsic Cram\'er--Rao Lower Bounds and Curvature Geometry on Tucker Manifolds},
+  pdfauthor={Samuil Petkov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calI}{\mathcal{I}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calP}{\mathcal{P}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\sfT}{\mathsf{T}}
+\newcommand{\sfN}{\mathsf{N}}
+\newcommand{\II}{\mathrm{II}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\mat}{\operatorname{mat}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\inj}{\operatorname{inj}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\HT}{\mathrm{HT}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+\newcommand{\companionrepo}{\proofhref{https://github.com/SamPetkov/tucker-crlb-lean}{GitHub}}
+\newcommand{\hashcode}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\pospart}[1]{\bigl(#1\bigr)_{+}}
+
+\title[General-Rank Intrinsic Cram\'er--Rao Bounds on Tucker Manifolds]{General-Rank Intrinsic Cram\'er--Rao Lower Bounds and\\ Curvature Geometry on Tucker Manifolds}
+
+\author{Samuil Petkov}
+\address{Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France}
+\email{samuil.petkov@phys.ens.psl.eu}
+\date{30 November 2026}
+
+\subjclass[2020]{Primary 62B10, 53B25; Secondary 62H12, 15A69, 68V20}
+\keywords{Tucker manifold, multilinear rank, Cram\'er--Rao lower bound, Bhattacharyya bound, second fundamental form, sectional curvature, tensor completion, Lean~4 formalization}
+
+\usepackage{xcolor}
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+
+\begin{abstract}
+We address the SolveAll open problem \emph{General-rank intrinsic Cram\'er--Rao lower bound on Tucker manifolds}, extending the rank-one intrinsic lower-bound theory of Ma and Xia (\emph{Ann.\ Statist.}\ \textbf{54} (2026), no.~3, 1540--1565; \code{arXiv:2410.11225v2}) to arbitrary order $m \ge 2$ and arbitrary feasible multilinear rank $r = (r_1, \dots, r_m)$ with $1 \le r_j \le d_j$ on the fixed-rank Tucker manifold $\calM_r \subset \R^{d_1 \times \cdots \times d_m}$ equipped with the embedded Frobenius metric. Under $n \ge 1$ i.i.d.\ uniform-entry Gaussian observations $(\omega_t, Y_t)$ with $Y_t = T_{\omega_t} + \xi_t$, $\xi_t \sim \calN(0, \sigma^2)$, $\sigma > 0$, and a linear functional query $g_I(T) = \langle T, I \rangle$, we separate the three mathematically distinct unbiasedness regimes conflated across the literature and establish nonasymptotic results for each (those of item~(4) are analytical):
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Exact first-order constrained CRLB and local attainment (zero curvature discount):} Every first-order locally unbiased scalar estimator $\widehat g_I \in L^2(\Prob_{T_0})$ (defined along real-analytic curves in $\calM_r$ in our Lean formalization) satisfies $\Var_{T_0}(\widehat g_I) \ge (\sigma^2 d^*/n)\|\calP_{T_0}(I)\|_F^2$ identically for all $m \ge 2$, feasible $r$, $n \ge 1$, and $\sigma > 0$, with no $(1 - o(1))$ curvature discount and no incoherence or signal-to-noise assumptions. Equality is attained identically by an explicit oracle (i.e.\ $T_0$-dependent) locally unbiased affine estimator $\widehat g_I^{\loc}$, recovering the classical constrained CRLB (Gorman--Hero 1990; Stoica--Ng 1998; Do--Lozano 2026; Li--Simchi-Levi--Sun 2026) and ruling out any curvature tightening under first-order local unbiasedness alone.
+  \item \emph{Closed-form general-rank second fundamental form and explicit curvature-tightened second-order Bhattacharyya CRLB:} Using an explicit polynomial surface on $\calM_r$, we derive the canonical curve-independent second fundamental form $\II_{T_0}(V, W) = \sum_{j=1}^m H_j(V, W) + \sum_{1 \le j < \ell \le m} E_{j,\ell}(V, W)$ in $m + \binom{m}{2}$ mutually orthogonal normal subspaces, isolating the purely general-rank core--factor curvature blocks $\calH_{\{j\}}$ that vanish identically for matrices ($m = 2$) and rank-one tensors ($r_j \equiv 1$). Every globally unbiased estimator $\widehat g_I \in L^2(\Prob_{T_0})$ satisfies a strictly nonnegative curvature-corrected lower bound adding $\langle \II_{T_0}(V, W), I \rangle^2 / \Var_{T_0}(B_{V, W})$ to $(\sigma^2 d^*/n)\|\calP_{T_0}(I)\|_F^2$ for all $V, W \in \sfT_{T_0}\calM_r$. On purely normal $\calH_{\{1\}}$ queries ($\calP_{T_0}(I) = 0$), this yields strictly positive variance bounds where the first-order bound vanishes.
+  \item \emph{Universal dimension- and rank-free curvature envelope, rank-one recovery, and breakdown of rank-one curvature bounds:} We prove universal minimality ($\tr \II_{T_0} = 0$, recovering Heaton--Kozhasov--Venturello 2023), universally non-positive Ricci curvature ($\Ric_{T_0} \preceq 0$), and dimension- and rank-free bounds $\|\II_{T_0}(V, W)\|_F \le \sqrt{2m/(m+1)}\,\|V\|_F\|W\|_F/\smin(T_0)$, sectional curvature $K_{T_0}(V, W) \in \bigl[-4m/((m+1)\smin(T_0)^2),\, 2m/((m+1)\smin(T_0)^2)\bigr]$ (refined analytically via complexification to $|K_{T_0}(\sigma)| \le \frac{2m}{(m+1)\smin(T_0)^2}$), and $|\langle R_{T_0}(X, Y)Z, W \rangle| \le \frac{4m}{(m+1)\smin(T_0)^2}\|X\|_F\|Y\|_F\|Z\|_F\|W\|_F$, addressing the sectional-curvature part of a direction for further research suggested by Jacobsson et al.\ (\emph{BIT Numer.\ Math.}\ 2025; \code{arXiv:2403.16785v2}; geodesics are not treated here). Curvature bounds of order $1/\smin$ with other constants were known from the dynamical low-rank approximation literature (Koch--Lubich 2010; Arnold--Jahnke 2014); the new elements are the explicit constants above and the witnesses below. At rank one we recover Swijsen's exact bound $-1/\|T_0\|_F^2 \le K \le 0$, whereas at general rank $r = (2,2,2)$ we exhibit explicit orthonormal witnesses breaking both endpoints: $K = +1/\smin(T_0)^2 > 0$ on $\calM_{(2,2,2)} \subset \R^{3 \times 3 \times 3}$ and $K = -4/(3\smin(T_0)^2) < -1/\smin(T_0)^2$ on $\calM_{(2,2,2)} \subset \R^{4 \times 4 \times 4}$ (part of an analytical infinite-$m$ complex-Segre family with $K\smin^2 = -2(m-1)/m \to -2$).
+  \item \emph{Analytical companion for intrinsically unbiased manifold-valued estimators:} Plugging the universal curvature envelope into a nonasymptotic index-form / Rauch comparison on geodesic balls $B_\rho(T_0) \subset \calM_r$ gives a general-rank intrinsic CRLB for estimators with values in a compact geodesic ball that are first-order locally intrinsically unbiased at $T_0$; this estimator class is shown to be non-empty for every feasible $r$, including $r = d$, once $n/(\sigma^2 d^*)$ exceeds an explicit threshold that depends on the dimensions, $T_0$, $\rho$ and $\rho_0$, whereas exact intrinsic unbiasedness on a neighbourhood of $T_0$ is impossible for such estimators when $r = d$. Plugging it into the Smith--Boumal expansion, for ball-valued estimators that are first-order locally intrinsically unbiased at $T_0$ in every direction, in the small-error regime as $n \to \infty$ (a class shown to be non-empty), replaces the rank-one curvature input of Ma and Xia's Appendix~B.8 and corrects an algebraic curvature inequality used there (Ma and Xia's Theorem~1 itself is not re-derived at general rank), while universal minimality and $\Ric_{T_0} \preceq 0$ imply, under an additional isotropic-efficiency hypothesis, vanishing leading $O(1/n)$ ambient curvature bias and a second-order intrinsic covariance correction whose leading term is favorable.
+\end{enumerate}
+The first-order CRLB and its attainment (item~(1)), the single-pair second-order Bhattacharyya CRLB (item~(2)), the tangent space and the second fundamental form as normal acceleration (curve statements for real-analytic curves only), minimality, non-positive Ricci curvature, the real curvature envelope, rank-one recovery, and three general-rank witnesses (as existence statements; the explicit witness tensors and constants are computed only in the text) are formalized and kernel-verified in Lean~4.27.0 (\code{Proof.lean}, 13,247 lines; master theorem \code{SolveAll.\allowbreak Tucker\allowbreak Manifold\allowbreak IntrinsicCRLB} plus three complementary witness theorems) depending strictly on the three standard axioms \code{[propext, Classical.choice, Quot.sound]}. The complexification refinement, the full-matrix Bhattacharyya bound and its sharpness properties, the infinite-$m$ family, and item~(4) are not formalized.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction, Problem Formulation, and Prior-Art Positioning}\label{sec:intro}
+
+Low-rank tensor completion aims to recover an order-$m$ tensor $T \in \R^{d_1 \times \cdots \times d_m}$ of fixed multilinear (Tucker) rank $r = (r_1, \dots, r_m)$ from $n$ noisy entrywise observations. To quantify fundamental statistical limits for estimating linear functionals $g_I(T) := \langle T, I \rangle$ (such as individual entries, linear contrasts, or bilinear queries), Ma and Xia~\cite{MaXia2026} studied an intrinsic Cram\'er--Rao lower bound (CRLB) on the Tucker manifold $\calM_r$ under uniform entry sampling with additive Gaussian noise. In Theorem~1 and Appendix~B.8 of~\cite{MaXia2026}, they combined the intrinsic manifold CRLB framework of Smith~\cite{Smith2005} and Boumal~\cite{Boumal2013,Boumal2014} with Swijsen's~\cite{Swijsen2022,SwijsenEtAl2022} rank-one Segre sectional curvature bound $-1/\|T\|_F^2 \le K \le 0$. Ma and Xia established their intrinsic CRLB only in the rank-one setting $r = (1, \dots, 1)$, remarking after their Theorem~1 that it can be extended to general ranks ``by further investigating the curvature of the low-rank tensor manifold'', without carrying this out.
+
+This open problem was subsequently catalogued on SolveAll~\cite{SolveAllTuckerCRLB}. Following~\cite{SolveAllTuckerCRLB,MaXia2026}, fix an integer order $m \ge 2$, ambient dimensions $d = (d_1, \dots, d_m) \in \N_+^m$, and total entry count $d^* := \prod_{j=1}^m d_j \ge 1$. Write $[k] := \{1, \dots, k\}$ and $\Omega := [d_1] \times \cdots \times [d_m]$ ($|\Omega| = d^*$), and equip the ambient tensor space $\calT := \R^{d_1 \times \cdots \times d_m}$ with the Frobenius inner product and norm
+\[
+  \langle A, B \rangle := \sum_{\omega \in \Omega} A_\omega B_\omega,
+  \qquad
+  \|A\|_F := \sqrt{\langle A, A \rangle}.
+\]
+For each mode $j \in [m]$, let $d_{-j} := \prod_{k \neq j} d_k$ and let $\mat_j : \calT \to \R^{d_j \times d_{-j}}$ denote the mode-$j$ matricization (unfolding), which is a linear isometry with inverse $\mat_j^{-1}$. Let $\rank_j(T) := \rank(\mat_j(T))$. For a fixed multilinear rank vector $r = (r_1, \dots, r_m)$ with $1 \le r_j \le d_j$ for all $j \in [m]$, the exact-rank \emph{Tucker manifold} is
+\begin{equation}\label{eq:tucker-manifold-def}
+  \calM_r := \bigl\{ T \in \calT : \rank_j(T) = r_j \text{ for all } j \in [m] \bigr\}.
+\end{equation}
+At a base tensor $T_0 \in \calM_r$, let $\sfT_{T_0}\calM_r \subseteq \calT$ denote the tangent space, $\sfN_{T_0}\calM_r := (\sfT_{T_0}\calM_r)^\perp$ the normal space, and $\calP_{T_0} : \calT \to \sfT_{T_0}\calM_r$, $\calP_{T_0}^\perp := \Id - \calP_{T_0}$ the Frobenius orthogonal projectors.
+
+Given sample size $n \ge 1$, noise level $\sigma > 0$, and parameter $T \in \calM_r$, data consist of $n$ i.i.d.\ observations $(\omega_t, Y_t)_{t=1}^n \in (\Omega \times \R)^n$ drawn from $\Prob_T := (\mu_T)^{\otimes n}$, where
+\begin{equation}\label{eq:obs-model}
+  \omega_t \sim \Unif(\Omega),
+  \qquad
+  Y_t = T_{\omega_t} + \xi_t,
+  \qquad
+  \xi_t \stackrel{\text{i.i.d.}}{\sim} \calN(0, \sigma^2),
+  \qquad
+  \omega_t \perp\!\!\!\perp \xi_t.
+\end{equation}
+For a fixed query tensor $I \in \calT$, the target functional is $g_I(T) := \langle T, I \rangle$. A scalar estimator $\widehat g_I : (\Omega \times \R)^n \to \R$ is \emph{globally unbiased} on $\calM_r$ if $\E_T[\widehat g_I] = \langle T, I \rangle$ for all $T \in \calM_r$, and \emph{first-order locally unbiased} at $T_0 \in \calM_r$ if for every real-analytic curve $\gamma$ in $\calM_r$ with $\gamma(0) = T_0$ (formally, $\gamma : \R \to \calT$ of class $C^\omega$ with $\gamma(s) \in \calM_r$ for $s$ near $0$; see the note on smoothness classes below),
+\begin{equation}\label{eq:local-unbiased-def}
+  \left.\frac{d}{ds}\E_{\gamma(s)}[\widehat g_I]\right|_{s=0}
+  = \left.\frac{d}{ds}g_I(\gamma(s))\right|_{s=0}
+  = \langle \dot\gamma(0), I \rangle.
+\end{equation}
+\emph{Note on smoothness classes.} In \code{Proof.lean} every curve hypothesis (\code{Is\allowbreak Smooth\allowbreak Curve\allowbreak In}, used in \code{Is\allowbreak Locally\allowbreak Unbiased}, \code{geometric\allowbreak Tangent\allowbreak Set} and the second-fundamental-form identity) is \code{ContDiff}~$\R$~$\top$~$\gamma$. In the Mathlib version used (Lean~4.27.0), the exponent $\top$ of \code{ContDiff} is $\omega$, i.e.\ real-analyticity, not $C^\infty$; the Lean name \code{Is\allowbreak Smooth\allowbreak Curve\allowbreak In} and its docstrings say ``smooth'' but mean real-analytic. Accordingly, every Lean-verified statement in this paper that quantifies over curves in $\calM_r$ is stated for real-analytic curves. Where a proof below is written for smooth curves, it also covers the real-analytic case; the corresponding $C^\infty$ statements are not formalized.
+The SolveAll problem page~\cite{SolveAllTuckerCRLB} (login-gated; accessed 2026) uses the setting above and asks, in paraphrase, to extend the intrinsic lower-bound theory of~\cite{MaXia2026} to general multilinear rank $r$ (beyond rank one), incorporating Tucker-manifold curvature terms, and to establish a sharp nonasymptotic or asymptotic lower bound for unbiased (or locally unbiased) estimators, with natural target leading term $\Var_{T_0}(\widehat g_I) \ge (\sigma^2 d^*/n)\|\calP_{T_0}(I)\|_F^2\,(1 - o(1))$ and an exact curvature-corrected analogue (e.g., via second fundamental form or connection terms) for arbitrary $r_j \ge 1$. There, local unbiasedness is defined as in~\eqref{eq:local-unbiased-def} but along smooth curves; requiring~\eqref{eq:local-unbiased-def} only along real-analytic curves enlarges the class of estimators to which the lower bound of Theorem~\ref{thm:part1}(1) applies. The word ``intrinsic'' in our title follows the SolveAll problem title: the Lean-verified scalar bounds of Section~\ref{sec:scalar-crlb} are constrained CRLBs for the embedded manifold $\calM_r$, whereas the CRLBs for manifold-valued, (locally) intrinsically unbiased estimators in Section~\ref{sec:manifold-crlb} are analytical (see Remark~\ref{rem:rauch-scope} for the estimator classes of Theorems~\ref{thm:rauch-crlb} and~\ref{thm:smith-boumal}).
+
+\subsection{Model Assumptions and Related Work}\label{subsec:prior-art}
+
+A careful analysis reveals three mathematically distinct estimator regimes that are conflated between~\cite{SolveAllTuckerCRLB} and~\cite{MaXia2026}, where Tucker curvature plays \emph{opposite} roles (zero effect, nonnegative tightening, or intrinsic discount). Separating them cleanly is essential both for mathematical sharpness and for honest attribution to prior art (Table~\ref{tab:regimes}).
+
+\begin{table}[ht!]
+\centering
+\caption{Exact separation of the three estimator regimes, the role of Tucker curvature in each, and positioning relative to prior art.}\label{tab:regimes}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{2.9cm}p{3.4cm}p{4.3cm}p{4.1cm}@{}}
+\toprule
+Estimator regime & Role of Tucker curvature & Results proved in this paper & Prior-art status \\
+\midrule
+\textbf{(A) 1st-order locally unbiased scalar} $\widehat g_I \in L^2(\Prob_{T_0})$ & \textbf{Zero curvature term} (neither discount nor tightening); attained with exact equality by $\widehat g_I^{\loc}$. & Thm.~\ref{thm:part1} (Lean-verified): exact $\Var_{T_0}(\widehat g_I) \ge \frac{\sigma^2 d^*}{n}\|\calP_{T_0}(I)\|_F^2$ with zero $(1-o(1))$ factor and exact attainment. & \emph{Recovers known 1st-order constrained CRLB:} Gorman--Hero~\cite{GormanHero1990}, Stoica--Ng~\cite{StoicaNg1998}, Do--Lozano~\cite{DoLozano2026}, Li--Simchi-Levi--Sun~\cite{LiSimchiLeviSun2026} (Thm.~3.5). \\
+\addlinespace
+\textbf{(B) Globally (or 2nd-order locally) unbiased scalar} $\widehat g_I \in L^2(\Prob_{T_0})$ & \textbf{Nonnegative tightening ($+\ge 0$)} via $\II_{T_0}$; strictly positive even when $\calP_{T_0}(I) = 0$ (including purely general-rank $\calH_{\{j\}}$ queries). & Thm.~\ref{thm:part2} \& Prop.~\ref{prop:strict-tightening} (Lean-verified; Prop.~\ref{prop:strict-tightening} as an existence statement) + Prop.~\ref{prop:part2-analytic} (analytic): explicit nonasymptotic 2nd-order Bhattacharyya bound via closed-form $\II_{T_0}$, attained at $n=1$ and sharp as $n \to \infty$ in the examples of Prop.~\ref{prop:part2-analytic}. & \emph{New:} explicit general-rank curvature-corrected scalar CRLB incorporating closed-form $\II_{T_0}$ and $\calH_{\{j\}}$ core--factor blocks. \\
+\addlinespace
+\textbf{(C) Intrinsically unbiased manifold-valued} $\widehat T \in \calM_r$ ($\E_T[\Log_T(\widehat T)] = 0$, or to first order at $T_0$) & \textbf{Intrinsic discount} bounded via universal positive curvature $K_+ \le \frac{2m}{(m+1)\smin^2}$; \textbf{favorable} $\Ric_{T_0} \preceq 0$ and zero $O(1/n)$ ambient bias ($H_{T_0}=0$) under isotropic efficiency. & Thm.~\ref{thm:curv-envelope} \& Prop.~\ref{prop:breakdown-witnesses} (Lean-verified curvature envelope + rank-1 breakdown, the latter as existence statements) + Prop.~\ref{prop:complex-curv} \& Thms.~\ref{thm:rauch-crlb}--\ref{thm:smith-boumal} (analytic Rauch / corrected Smith--Boumal CRLBs; their classes are non-empty, under~\eqref{eq:nonempty-cond} by Prop.~\ref{prop:fo-nonempty} and as $n \to \infty$ by Cor.~\ref{cor:sb-nonempty}). & \emph{New:} explicit-constant general-rank sectional curvature envelope (a direction suggested in Jacobsson et al.~\cite{JacobssonEtAl2025} Sec.~6 and after Ma--Xia~\cite{MaXia2026} Thm.~1; $O(1/\smin)$ curvature bounds with other constants in~\cite{KochLubich2010,ArnoldJahnke2014}) and correction of a curvature inequality used in Ma--Xia App.~B.8. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We explicitly credit all existing components in the literature and isolate our novel contributions:
+\begin{itemize}[leftmargin=1.5em]
+  \item \emph{First-order constrained CRLB (already known):} For locally or globally unbiased scalar estimators, the leading lower bound $\Var_{T_0}(\widehat g_I) \ge (\sigma^2 d^*/n)\|\calP_{T_0}(I)\|_F^2$ holds exactly without any $(1-o(1))$ curvature discount by the classical constrained CRLB~\cite{GormanHero1990,StoicaNg1998}, recently revisited for general smooth manifolds in Do and Lozano~\cite{DoLozano2026} (Theorem~2 and Section~V-A) and derived explicitly for general-rank tensor completion via score projection in Li, Simchi-Levi, and Sun~\cite{LiSimchiLeviSun2026} (Theorem~3.5, Appendix~B.1, Appendix~G.3.4.1, and Remark~G.3). Our Theorem~\ref{thm:part1} provides a self-contained, zero-DCT finite-difference formalization of this bound together with exact sharpness via $\widehat g_I^{\loc}$, proving that no curvature correction can strictly improve the bound under first-order local unbiasedness alone.
+  \item \emph{Tangent space, Weingarten map, and minimality (partially known):} Standard Tucker tangent space and orthogonal projector geometry were developed by Koch and Lubich~\cite{KochLubich2010} and Kressner, Steinlechner, and Vandereycken~\cite{KressnerEtAl2014}. For $m = 2$, Feppon and Lermusiaux~\cite{FepponLermusiaux2018} (Equations~(28)--(29)) derived closed-form Weingarten and second fundamental form formulas on fixed-rank matrix manifolds. For general $m \ge 2$, Heidel and Schulz~\cite{HeidelSchulz2018} (Lemma~3.6 and Corollary~3.7) derived the directional derivative $D_\xi \calP_X$ and Weingarten map $\calP_X(D_\xi \calP_X)(\calP_X^\perp E)$ on $\calM_r$ under the Frobenius metric, and Heaton, Kozhasov, and Venturello~\cite{HeatonEtAl2023} computed $\II_T$ in orthogonal-group local coordinates to prove minimality ($H_T = 0$). Neither~\cite{HeidelSchulz2018} nor~\cite{HeatonEtAl2023} extracts our simplified orthogonal-block bilinear formula for $\II_T(V, W)$, establishes block-diagonal non-positive Ricci curvature $\Ric_T \preceq 0$, or proves operator-norm and sectional curvature bounds in terms of $\smin(T)$. Curvature bounds in terms of a lower bound $\rho$ on the smallest nonzero singular values of the matricizations were, however, proved in the dynamical low-rank approximation literature: Arnold and Jahnke~\cite[Section~5, Lemma~10 and Corollary~11]{ArnoldJahnke2014} bound $\|(\calP(Y) - \calP(\tilde Y))B\|_F$ by $C\rho^{-1}\|Y - \tilde Y\|_F\|B\|_F$ and $\|\calP^\perp(Y)(Y - \tilde Y)\|_F$ by $C\rho^{-1}\|Y - \tilde Y\|_F^2$ for nearby hierarchical Tucker tensors $Y, \tilde Y$, with constants $C$ that grow linearly with the number of nodes of the dimension tree, and state that similar results were obtained for Tucker tensors by Koch and Lubich~\cite{KochLubich2010}. Such bounds imply $\|\II_T(V, W)\|_F = O(\|V\|_F\|W\|_F/\rho)$ and $|K_T| = O(1/\rho^2)$; the contribution here is the explicit dimension- and rank-free constant $\sqrt{2m/(m+1)}$ in~\eqref{eq:sff-bound} and the resulting sectional-curvature bounds.
+  \item \emph{Sectional curvature of fixed-rank tensor manifolds (explicit-constant bounds at general rank):} Swijsen~\cite{Swijsen2022} (Section~6.2.3, Corollary~6.2.4) and Swijsen, Van der Veken, and Vannieuwenhoven~\cite{SwijsenEtAl2022} proved $-1/\|T\|_F^2 \le K \le 0$ for the rank-one Segre manifold. Jacobsson, Vandebril, Van der Veken, and Vannieuwenhoven~\cite{JacobssonEtAl2025} (Appendix~A.3, Eq.~(A.5)) recalled this rank-one bound and listed deriving the geodesics and sectional curvature of further manifolds, for example spaces of tensors of fixed rank or multilinear rank, as a direction for further research (Section~6). Jacobsson~\cite{Jacobsson2025} subsequently constructed a different (homogeneous, complete) metric on Zariski-open subsets without studying the embedded Frobenius metric or computing sectional curvature. Our Theorems~\ref{thm:curv-envelope}--\ref{thm:rank1} and Propositions~\ref{prop:complex-curv}--\ref{prop:breakdown-witnesses} give explicit-constant pointwise bounds on the embedded Frobenius sectional curvature for all $m \ge 2$ and all feasible multilinear ranks $r$ (geodesics are not treated).
+  \item \emph{Other related tensor inference literature:} Calis, Mischi, van der Veen, Rajan, and Hunyadi~\cite{CalisEtAl2025} studied the Euclidean constrained CRB for full-observation HOSVD factors and cores under dense additive white Gaussian noise (not tensor completion or intrinsic curvature). Xu, Chen, and Han~\cite{XuChenHan2025} studied minimax expected confidence-interval lengths in tensor regression and PCA (explicitly departing from intrinsic CRLBs), and Shang, Li, and Chen~\cite{ShangLiChen2026} studied uncertainty quantification for low-tubal-rank (t-SVD) tensor completion. Krishnan~\cite{Krishnan2025} refined the Cram\'er--Rao bound and Bhattacharyya-type bounds by curvature corrections based on the second fundamental form of the square-root embedding of the statistical model in an ambient space of square-integrable functions; that embedding differs from the parameter manifold $\calM_r \subset \calT$ used here.
+\end{itemize}
+
+\subsection{Frozen Curvature Sign Convention and Formalization Scope}\label{subsec:conventions}
+
+To guarantee exact term-by-term agreement between the manuscript and our Lean~4 formalization \code{Proof.lean}, we freeze the \emph{Lee sign convention} for the Riemann curvature tensor of an embedded submanifold $\calM \subset \calT$ with ambient Euclidean connection $\bar\nabla$, induced Levi-Civita connection $\nabla_X Y := \calP_T(\bar\nabla_X Y)$, and second fundamental form $\II_T(X, Y) := \calP_T^\perp(\bar\nabla_X Y)$:
+\begin{equation}\label{eq:lee-sign}
+  R_T(X, Y)Z := \nabla_X \nabla_Y Z - \nabla_Y \nabla_X Z - \nabla_{[X, Y]} Z.
+\end{equation}
+In flat Euclidean ambient space $\calT$, the \emph{Gauss equation} reads
+\begin{equation}\label{eq:gauss-eq}
+  \langle R_T(X, Y)Z, W \rangle
+  = \langle \II_T(X, W), \II_T(Y, Z) \rangle - \langle \II_T(X, Z), \II_T(Y, W) \rangle.
+\end{equation}
+For linearly independent $X, Y \in \sfT_T\calM_r$ (and in particular orthonormal $V, W \in \sfT_T\calM_r$), the \emph{sectional curvature} is
+\begin{equation}\label{eq:sec-curv-def}
+  K_T(X, Y)
+  := \frac{\langle R_T(X, Y)Y, X \rangle}{\|X\|_F^2 \|Y\|_F^2 - \langle X, Y \rangle^2}
+  = \frac{\langle \II_T(X, X), \II_T(Y, Y) \rangle - \|\II_T(X, Y)\|_F^2}{\|X\|_F^2 \|Y\|_F^2 - \langle X, Y \rangle^2}.
+\end{equation}
+For any orthonormal basis $\{e_1, \dots, e_p\}$ of $\sfT_T\calM_r$, the \emph{mean curvature vector} and \emph{Ricci curvature} are
+\begin{equation}\label{eq:mean-ricci-def}
+\begin{aligned}
+  H_T &:= \sum_{a=1}^p \II_T(e_a, e_a), \\
+  \Ric_T(V, W) &:= \sum_{a=1}^p \langle R_T(V, e_a)e_a, W \rangle
+  = \langle \II_T(V, W), H_T \rangle - \sum_{a=1}^p \langle \II_T(V, e_a), \II_T(W, e_a) \rangle.
+\end{aligned}
+\end{equation}
+Along a geodesic $\gamma$, Jacobi fields satisfy $J'' + R(J, \dot\gamma)\dot\gamma = 0$. As a sanity check on the unit sphere $S^n \subset \R^{n+1}$, $\II(X, Y) = -\langle X, Y \rangle N$ yields $K(V, W) = +1$, $H = -nN$, $\Ric(V, V) = +(n-1) > 0$, and $J'' + J = 0$ for unit-speed normal variations.
+
+\begin{table}[ht!]
+\centering
+\caption{Roadmap of manuscript results and exact boundary between kernel-verified Lean~4 results (\code{Proof.lean}) and analytical companion results.}\label{tab:roadmap}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{2.3cm}p{5.5cm}p{2.7cm}p{4.3cm}@{}}
+\toprule
+Manuscript result & Mathematical content & Verification tier & Lean~4 declaration in \code{Proof.lean} \\
+\midrule
+Prop.~\ref{prop:feasibility} & Exact feasibility $\calM_r \neq \emptyset \iff 1 \le r_j \le \min(d_j, r_{-j})$ & Analytical & --- (enforced via $T_0 \in \calM_r$) \\
+Lem.~\ref{lem:tucker-geom} & Orthonormal Tucker decomp., $\smin > 0$, $2^m$ split, $\sfT_{T_0}\calM_r$ & \textbf{Lean-verified} (internal lemmas) & \code{exists\_\allowbreak tuckerDecomp}, \code{mem\_\allowbreak tangentSpace\_\allowbreak iff\_\allowbreak geometric} (Conj.~4) \\
+Thm.~\ref{thm:second-fund-form} & Closed-form $\II_{T_0}$, normal accel., $H_{T_0}=0$, $\Ric_{T_0} \le 0$ & \textbf{Lean-verified} (+ analytic block formula) & \code{secondFundForm\_\allowbreak eq\_\allowbreak normal\_\allowbreak accel}, \code{tuckerManifold\_\allowbreak minimal}, \code{tuckerManifold\_\allowbreak ricci\_\allowbreak nonpos} (Conj.~4--5) \\
+Lem.~\ref{lem:pair-sym} \& Thm.~\ref{thm:curv-envelope} & $\|\II_{T_0}\|_F^2 \le \frac{2m}{(m+1)\smin^2}\|V\|_F^2\|W\|_F^2$, $K \in \bigl[-\frac{4m}{(m+1)\smin^2}, \frac{2m}{(m+1)\smin^2}\bigr]$, $|R| \le \frac{4m}{(m+1)\smin^2}$ & \textbf{Lean-verified} & \code{secondFundForm\_\allowbreak normSq\_\allowbreak le}, \code{sectionalCurvature\_\allowbreak bounds}, \code{riemannCurvature\_\allowbreak bound} (Conj.~6) \\
+Prop.~\ref{prop:complex-curv} & Complexification tightening $|K| \le \frac{2m}{(m+1)\smin^2}$, sharp $m=2$ $|K| \le \frac{1}{\smin^2}$, Jacobi operator bound $\|J_\delta\|_\op$ & Analytical & --- (sharpens real-only Conj.~6 lower bound by factor $2$) \\
+Thm.~\ref{thm:rank1} & Exact rank-1 recovery $-\frac{1}{\|T_0\|_F^2} \le K \le 0$ (Swijsen Cor.~6.2.4) & \textbf{Lean-verified} & \code{rankOne\_\allowbreak sectionalCurvature\_\allowbreak bounds} (Conj.~7) \\
+Prop.~\ref{prop:breakdown-witnesses} & Breakdown of rank-1 curvature: $K = +\frac{1}{\smin^2}$ ($\R^{3^3}$) and $K = -\frac{4}{3\smin^2}$ ($\R^{4^3}$), plus infinite-$m$ family & \textbf{Lean-verified} ($m=3$, existence statements) + Analytical (all $m$) & \code{positive\_\allowbreak sectionalCurvature\_\allowbreak witness}, \code{swijsen\_\allowbreak bound\_\allowbreak failure\_\allowbreak witness} \\
+Lem.~\ref{lem:gram-kernel} \& Thm.~\ref{thm:part1} & Part~I exact 1st-order CRLB and exact attainment $\widehat g_I^{\loc}$ (zero-DCT Chapman--Robbins proof) & \textbf{Lean-verified} & \code{firstOrder\_\allowbreak crlb\_\allowbreak locallyUnbiased}, \code{firstOrder\_\allowbreak crlb\_\allowbreak attained} (Conj.~1--2) \\
+Lem.~\ref{lem:parity-jet} \& Thm.~\ref{thm:part2} & Part~II explicit curvature-tightened 2nd-order Bhattacharyya CRLB ($\mathbb{Z}/2 \times \mathbb{Z}/2$ parity-jet proof) & \textbf{Lean-verified} & \code{corrPolySurface\_\allowbreak hasParityJet}, \code{secondOrder\_\allowbreak bhattacharyya\_\allowbreak crlb} (Conj.~3) \\
+Prop.~\ref{prop:strict-tightening} & Strict curvature tightening $c > 0$ on purely normal $\calH_{\{1\}}$ query $\calP_{T_0}(I) = 0$ & \textbf{Lean-verified} (existence of $T_0, I, c$; explicit values analytical) & \code{strict\_\allowbreak curvature\_\allowbreak tightening\_\allowbreak witness} \\
+Prop.~\ref{prop:part2-analytic} & Full-matrix $h^\top G^+ h$, 2nd-order local unbiasedness, $n=1$ \& $n\to\infty$ sharpness, 3rd-order blind-spot recovery & Analytical & --- (extends single-pair Conj.~3) \\
+Thms.~\ref{thm:rauch-crlb}--\ref{thm:smith-boumal}, Lem.~\ref{lem:smooth-log}--\ref{lem:jacobi-A} \& \ref{lem:jacobi-expansion}, Prop.~\ref{prop:fo-nonempty}, Cor.~\ref{cor:sb-nonempty} & Nonasymptotic Rauch / Index-Form and corrected Smith--Boumal intrinsic CRLBs for manifold-valued $\widehat T \in \calM_r$; non-emptiness of the classes of Thms.~\ref{thm:rauch-crlb} and~\ref{thm:smith-boumal} & Analytical & --- (Mathlib~4.27.0 lacks $\Exp/\Log$ and Jacobi fields) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:roadmap}, all seven conjuncts of the master theorem \code{SolveAll.\allowbreak Tucker\allowbreak Manifold\allowbreak IntrinsicCRLB} and three complementary witness theorems are kernel-verified in Lean~4.27.0 (\code{Proof.lean}, 13,247 lines). The witness theorems are existence statements, and Lemmas~\ref{lem:tucker-geom}, \ref{lem:pair-sym}, \ref{lem:gram-kernel} and~\ref{lem:parity-jet} correspond to internal lemmas of \code{Proof.lean} whose statements are not part of the master theorem (Section~\ref{sec:lean}). Two groups of analytical results sit outside \code{Proof.lean} and are explicitly marked throughout: (i)~the complexification tightening of the universal sectional curvature lower bound from $-4m/((m+1)\smin^2)$ to $-2m/((m+1)\smin^2)$ (along with the feasibility criterion of Proposition~\ref{prop:feasibility}, the Ricci block formula~\eqref{eq:ricci-exact}, the infinite-$m$ witness family and full-matrix Bhattacharyya refinement), and (ii)~Section~\ref{sec:manifold-crlb}, which establishes nonasymptotic and asymptotic intrinsic CRLBs for manifold-valued estimators $\widehat T \in \calM_r$ using Riemannian exponential/logarithm maps and Jacobi fields (unavailable in Mathlib~4.27.0); Theorem~\ref{thm:rauch-crlb} there assumes first-order local intrinsic unbiasedness at $T_0$, and its estimator class is shown to be non-empty for every feasible $r$ under an explicit sample-size condition (Proposition~\ref{prop:fo-nonempty} and Remark~\ref{rem:rauch-scope}).
+
+\section{Canonical Tucker Geometry, Second Fundamental Form, and Minimality}\label{sec:geometry}
+
+We first record the exact rank-feasibility condition for $\calM_r$ to be nonempty (an analytical companion result; in \code{Proof.lean}, quantifying over $T_0 \in \calM_r$ enforces feasibility automatically without extra premises).
+
+\begin{proposition}[Exact feasibility of $\calM_r$; analytical companion]\label{prop:feasibility}
+Let $m \ge 2$, $d_1, \dots, d_m \ge 1$, and $r_1, \dots, r_m \ge 1$. Set $r_{-j} := \prod_{k \neq j} r_k$. Then $\calM_r \neq \emptyset$ if and only if
+\begin{equation}\label{eq:feasibility}
+  1 \le r_j \le \min(d_j, r_{-j}) \qquad \text{for all } j \in [m].
+\end{equation}
+\end{proposition}
+\begin{proof}
+\emph{($\Rightarrow$)} Suppose $T \in \calM_r$. Then $r_j = \rank(\mat_j(T)) \le d_j$. For each $j \in [m]$, choose $U_j \in \R^{d_j \times r_j}$ with $U_j^\top U_j = I_{r_j}$ whose columns form an orthonormal basis of $\col(\mat_j(T))$. Then $P_j := U_j U_j^\top$ satisfies $T \times_j P_j = T$. Since mode-$j$ multiplications along distinct modes commute, setting $C := T \times_1 U_1^\top \cdots \times_m U_m^\top \in \R^{r_1 \times \cdots \times r_m}$ yields $T = C \times_1 U_1 \cdots \times_m U_m$. Unfolding in mode $j$ gives
+\begin{equation}\label{eq:tucker-unfold}
+  \mat_j(T) = U_j\,\mat_j(C)\,\Bigl(\bigotimes_{k \neq j} U_k\Bigr)^\top.
+\end{equation}
+Because $U_j$ and $\bigotimes_{k \neq j} U_k$ have orthonormal columns, multiplying by them preserves rank; hence $r_j = \rank(\mat_j(T)) = \rank(\mat_j(C)) \le \min(r_j, r_{-j}) \le r_{-j}$.
+
+\emph{($\Leftarrow$)} Assume~\eqref{eq:feasibility}. For each $j \in [m]$, define the polynomial $p_j(C) := \det(\mat_j(C)\mat_j(C)^\top)$ on $\R^{r_1 \times \cdots \times r_m}$. Since $r_j \le r_{-j}$, the tensor $C^{(j)} := \mat_j^{-1}([I_{r_j} \mid 0_{r_j \times (r_{-j} - r_j)}])$ satisfies $p_j(C^{(j)}) = 1 \neq 0$, so $p_j$ is not the zero polynomial. Since $\R[X_1, \dots, X_{r^*}]$ is an integral domain and $\R$ is infinite, the product $\prod_{j=1}^m p_j$ does not vanish identically; choosing $C$ with $\prod_{j=1}^m p_j(C) \neq 0$ ensures $\rank_j(C) = r_j$ for all $j \in [m]$. Taking $U_j := [I_{r_j};\, 0_{(d_j - r_j) \times r_j}] \in \R^{d_j \times r_j}$ gives $T := C \times_1 U_1 \cdots \times_m U_m \in \calM_r$.
+\end{proof}
+
+\subsection{Orthonormal Tucker Representation, Coercivity, and Geometric Tangent Space}\label{subsec:tangent}
+
+Let $T_0 \in \calM_r$. For each $j \in [m]$, define the smallest positive mode-$j$ singular value variationally on the column space $\col(\mat_j(T_0))$:
+\begin{equation}\label{eq:smin-def}
+  \sigma_{r_j}(\mat_j(T_0))
+  := \inf\Bigl\{ \|\mat_j(T_0)^\top u\|_2 : u \in \col(\mat_j(T_0)),\; \|u\|_2 = 1 \Bigr\},
+  \qquad
+  \smin(T_0) := \min_{j \in [m]} \sigma_{r_j}(\mat_j(T_0)).
+\end{equation}
+This definition is manifestly gauge-independent and matches \code{modeMinSV} and \code{sigmaMin} in \code{Proof.lean} (lines~575--584).
+
+\begin{lemma}[Canonical Tucker decomposition, $2^m$ splitting, polynomial curves, and tangent space]\label{lem:tucker-geom}
+Let $m \ge 1$, $1 \le r_j \le d_j$ for all $j \in [m]$, and $T_0 \in \calM_r$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Orthonormal Tucker factorization and coercivity:} There exist $U_j \in \R^{d_j \times r_j}$ ($U_j^\top U_j = I_{r_j}$) and a core $C \in \R^{r_1 \times \cdots \times r_m}$ with $\rank_j(C) = r_j$ for all $j \in [m]$ such that $T_0 = C \times_1 U_1 \cdots \times_m U_m$. Writing $C_{(j)} := \mat_j(C)$, we have $\sigma_{r_j}(\mat_j(T_0)) = \inf_{\|v\|_2 = 1}\|C_{(j)}^\top v\|_2 > 0$, hence $\smin(T_0) > 0$. Moreover, for every $j \in [m]$, integer $a \ge 1$, and matrix $M \in \R^{a \times r_j}$ (or $\C^{a \times r_j}$),
+  \begin{equation}\label{eq:row-coercivity}
+    \|M C_{(j)}\|_F \ge \sigma_{r_j}(C_{(j)})\,\|M\|_F \ge \smin(T_0)\,\|M\|_F.
+  \end{equation}
+  \item \emph{Orthogonal $2^m$-block decomposition:} Let $P_j := U_j U_j^\top$, $P_j^\perp := I_{d_j} - P_j$, and for $S \subseteq [m]$ define $\Pi_S(X) := X \times_{j \in S} P_j^\perp \times_{k \notin S} P_k$ and $\calE_S := \im(\Pi_S)$. Then $\calT = \bigoplus_{S \subseteq [m]}^\perp \calE_S$ is a gauge-independent orthogonal direct sum. For each $j \in [m]$, let $Q_j^\perp : \R^{r_{-j}} \to \ker(C_{(j)})$ be the orthogonal projector onto $\ker(C_{(j)})$ and $Q_j := I_{r_{-j}} - Q_j^\perp$ the orthogonal projector onto $\row(C_{(j)})$. Then $\calE_{\{j\}} = \sfT_{T_0}^{(j)} \oplus^\perp \calH_{\{j\}}$, where
+  \begin{align*}
+    \sfT_{T_0}^{(j)} &:= \bigl\{ C \times_j \dot U_j \times_{k \neq j} U_k : \dot U_j \in \R^{d_j \times r_j},\; U_j^\top \dot U_j = 0 \bigr\}, \\
+    \calH_{\{j\}} &:= \bigl\{ \mat_j^{-1}(M Q_j^\perp) \times_{k \neq j} U_k : M \in \R^{d_j \times r_{-j}},\; U_j^\top M = 0 \bigr\}.
+  \end{align*}
+  \item \emph{Explicit polynomial curves and geometric tangent space:} Set $\mathcal{G}(T_0) := \{\dot\gamma(0) : \gamma \in C^\omega(\R, \calT),\; \gamma(0) = T_0,\; \gamma(s) \in \calM_r \text{ near } 0\}$ (real-analytic curves, matching \code{geometricTangentSet} in \code{Proof.lean}; the argument below also applies to $C^\infty$ curves, but that version is not formalized). Then $\mathcal{G}(T_0)$ coincides with the linear subspace
+  \begin{equation}\label{eq:tangent-normal-split}
+    \sfT_{T_0}\calM_r = \calE_\emptyset \oplus^\perp \bigoplus_{j=1}^m \sfT_{T_0}^{(j)},
+    \qquad
+    \sfN_{T_0}\calM_r = \bigoplus_{j=1}^m \calH_{\{j\}} \oplus^\perp \bigoplus_{\substack{S \subseteq [m] \\ |S| \ge 2}} \calE_S.
+  \end{equation}
+  Every $V \in \sfT_{T_0}\calM_r$ has a unique gauge $(\dot C, \dot U_1, \dots, \dot U_m)$ with $\dot C \in \R^{r_1 \times \cdots \times r_m}$ and $U_j^\top \dot U_j = 0$ such that
+  \begin{equation}\label{eq:gauge-rep}
+    V = \dot C \times_{k=1}^m U_k + \sum_{j=1}^m C \times_j \dot U_j \times_{k \neq j} U_k,
+    \qquad
+    \|V\|_F^2 = \|\dot C\|_F^2 + \sum_{j=1}^m \|\dot U_j C_{(j)}\|_F^2.
+  \end{equation}
+  Furthermore, the explicit polynomial curve $\gamma_V(s) := (C + s\dot C) \times_{j=1}^m (U_j + s\dot U_j)$ satisfies $\gamma_V(0) = T_0$, $\dot\gamma_V(0) = V$, and $\gamma_V(s) \in \calM_r$ for all $s \in \R$ with $|s|\,\|\dot C\|_F < \smin(T_0)$. In particular, if $V$ belongs to any single block $\calE_\emptyset$ or $\sfT_{T_0}^{(j)}$, then $\gamma_V(s) = T_0 + sV$ is an affine line inside $\calM_r$ near $s = 0$ (and for all $s \in \R$ when $V \in \sfT_{T_0}^{(j)}$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Existence of $(C, U_1, \dots, U_m)$ was shown in Proposition~\ref{prop:feasibility} ($\Rightarrow$). By~\eqref{eq:tucker-unfold}, every unit $u \in \col(\mat_j(T_0))$ has the unique form $u = U_j v$ with $\|v\|_2 = 1$, and $\|\mat_j(T_0)^\top u\|_2 = \|(\bigotimes_{k \neq j} U_k) C_{(j)}^\top v\|_2 = \|C_{(j)}^\top v\|_2$. Since $\rank(C_{(j)}) = r_j$, $C_{(j)}^\top : \R^{r_j} \to \R^{r_{-j}}$ is injective; by compactness of the unit sphere $S^{r_j - 1}$, the continuous map $v \mapsto \|C_{(j)}^\top v\|_2$ attains a strictly positive minimum $\sigma_{r_j}(C_{(j)}) > 0$. Applying $\|C_{(j)}^\top x\|_2 \ge \sigma_{r_j}(C_{(j)})\|x\|_2$ to each row (and real/imaginary part) of $M$ yields~\eqref{eq:row-coercivity}.
+
+(2) Since $P_j + P_j^\perp = I_{d_j}$ and $P_j P_j^\perp = 0$ are symmetric, $\Id = \bigotimes_{j=1}^m (P_j + P_j^\perp) = \sum_{S \subseteq [m]} \Pi_S$ decomposes $\calT$ into $2^m$ pairwise orthogonal subspaces. Every $X \in \calE_{\{j\}}$ has the unique isometric representation $X = \mat_j^{-1}(M) \times_{k \neq j} U_k$ with $U_j^\top M = 0$. A matrix $M$ with $U_j^\top M = 0$ has the form $\dot U_j C_{(j)}$ ($U_j^\top \dot U_j = 0$) if and only if every row of $M$ lies in $\row(C_{(j)}) = \ker(C_{(j)})^\perp$ (equivalently $M Q_j = M$), and its orthogonal complement in $\{U_j^\top M = 0\}$ consists precisely of matrices satisfying $M Q_j = 0$, i.e., $M = M Q_j^\perp$. Thus $\calE_{\{j\}} = \sfT_{T_0}^{(j)} \oplus^\perp \calH_{\{j\}}$.
+
+(3) First, for any perturbation $\Delta C \in \R^{r_1 \times \cdots \times r_m}$ with $\|\Delta C\|_F < \smin(T_0)$ and any $\Delta_j \in \R^{d_j \times r_j}$ with $U_j^\top \Delta_j = 0$, set $C' := C + \Delta C$ and $U_j' := U_j + \Delta_j$. Then $(U_j')^\top U_j' = I_{r_j} + \Delta_j^\top \Delta_j \succeq I_{r_j}$, so $\|U_j' y\|_2 \ge \|y\|_2$ for all $y \in \R^{r_j}$; hence every mode-$k$ multiplication by $U_k'$ is Frobenius norm-nondecreasing and injective. For every unit $v \in \R^{r_j}$, $\|(C'_{(j)})^\top v\|_2 \ge \|C_{(j)}^\top v\|_2 - \|\Delta C_{(j)}^\top v\|_2 \ge \smin(T_0) - \|\Delta C\|_F > 0$, so $\rank_j(C') = r_j$. Unfolding $T' := C' \times_{k=1}^m U_k'$ in mode $j$ gives $\mat_j(T') = U_j' \mat_j(C' \times_{k \neq j} U_k')$, which factors through $\R^{r_j}$ (so $\rank_j(T') \le r_j$) and has trivial left kernel on $\im(U_j')$ because both $U_j'$ and $\times_{k \neq j} U_k'$ are injective (so $\rank_j(T') = r_j$). Applying this to $\Delta C = s\dot C$, $\Delta_j = s\dot U_j$ proves $\gamma_V(s) \in \calM_r$ for $|s|\,\|\dot C\|_F < \smin(T_0)$, establishing $\calE_\emptyset \oplus^\perp \bigoplus_j \sfT_{T_0}^{(j)} \subseteq \mathcal{G}(T_0)$.
+
+Conversely, let $\gamma : \R \to \calT$ be smooth with $\gamma(0) = T_0$ and $\gamma(s) \in \calM_r$ near $0$. We show $\dot\gamma(0)$ is orthogonal to $\calH_{\{j\}}$ and $\calE_S$ ($|S| \ge 2$). Fix $j \in [m]$ and define $A_j(s) := \mat_j(\gamma(s))(\bigotimes_{k \neq j} U_k) C_{(j)}^\top \in \R^{d_j \times r_j}$. At $s = 0$, $A_j(0) = U_j (C_{(j)} C_{(j)}^\top)$ has rank $r_j$. By continuity, $A_j(s)$ has full column rank $r_j$ near $s = 0$; since $\col(A_j(s)) \subseteq \col(\mat_j(\gamma(s)))$ and both have dimension $r_j$, they are equal. Hence the smooth orthogonal projector $P_j(s) := A_j(s)(A_j(s)^\top A_j(s))^{-1} A_j(s)^\top$ satisfies $P_j(0) = P_j$ and $\gamma(s) = \gamma(s) \times_1 P_1(s) \cdots \times_m P_m(s)$ near $0$. Differentiating at $s = 0$ gives
+\[
+  \dot\gamma(0) = \dot\gamma(0) \times_{k=1}^m P_k + \sum_{j=1}^m T_0 \times_j \dot P_j(0) \times_{k \neq j} P_k.
+\]
+Differentiating $P_j(s)^2 = P_j(s)$ yields $P_j \dot P_j(0) P_j = 0$, so $U_j^\top (\dot P_j(0) U_j) = 0$. The first term lies in $\calE_\emptyset$ and the $j$-th term equals $C \times_j (\dot P_j(0) U_j) \times_{k \neq j} U_k \in \sfT_{T_0}^{(j)}$. Thus $\dot\gamma(0) \in \calE_\emptyset \oplus^\perp \bigoplus_j \sfT_{T_0}^{(j)}$. Uniqueness of the gauge $(\dot C, \dot U_1, \dots, \dot U_m)$ and the Pythagorean identity~\eqref{eq:gauge-rep} follow immediately from mutual orthogonality of the summands and injectivity of $U_k$ and $C_{(j)}^\top$.
+\end{proof}
+
+\subsection{Closed-Form Second Fundamental Form, Minimality, and Non-Positive Ricci Curvature}\label{subsec:sff}
+
+Let $T_0 = C \times_1 U_1 \cdots \times_m U_m \in \calM_r$. For any $V, W \in \sfT_{T_0}\calM_r$ with unique gauges $(\dot C, \dot U_1, \dots, \dot U_m)$ and $(\tilde C, \tilde U_1, \dots, \tilde U_m)$, define the $m + \binom{m}{2}$ normal tensors
+\begin{align}
+  H_j(V, W) &:= \mat_j^{-1}\!\Bigl((\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)})\,Q_j^\perp\Bigr) \times_{k \neq j} U_k \in \calH_{\{j\}} \qquad (j \in [m]), \label{eq:Hj-def} \\
+  E_{j, \ell}(V, W) &:= \Bigl(C \times_j \dot U_j \times_\ell \tilde U_\ell + C \times_j \tilde U_j \times_\ell \dot U_\ell\Bigr) \times_{k \neq j, \ell} U_k \in \calE_{\{j, \ell\}} \qquad (1 \le j < \ell \le m). \label{eq:Ejl-def}
+\end{align}
+Notice the sharp structural dichotomy between rank one (or matrices) and general-rank tensors: for $m = 2$ (where $r_1 = r_2 = r_{-j}$) or rank one ($r_j \equiv 1$, where $r_{-j} = 1$), the kernel projector $Q_j^\perp$ vanishes identically, so $H_j \equiv 0$. For $m \ge 3$ and general multilinear rank with $r_{-j} > r_j$, the core--factor blocks $H_j(V, W) \in \calH_{\{j\}}$ are genuinely nonzero and drive both positive sectional curvature (Proposition~\ref{prop:breakdown-witnesses}) and strictly positive normal-query CRLB tightening (Proposition~\ref{prop:strict-tightening}).
+
+\begin{theorem}[Closed-form $\II_{T_0}$, curve-independence, minimality, and non-positive Ricci curvature]\label{thm:second-fund-form}
+Let $m \ge 1$, $1 \le r_j \le d_j$ for all $j \in [m]$, and $T_0 = C \times_1 U_1 \cdots \times_m U_m \in \calM_r$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Closed-form, gauge- and curve-independent second fundamental form:} The symmetric bilinear map $\II_{T_0} : \sfT_{T_0}\calM_r \times \sfT_{T_0}\calM_r \to \sfN_{T_0}\calM_r$ defined by
+  \begin{equation}\label{eq:sff-closed}
+    \II_{T_0}(V, W) := \sum_{j=1}^m H_j(V, W) + \sum_{1 \le j < \ell \le m} E_{j, \ell}(V, W)
+  \end{equation}
+  is independent of the orthonormal Tucker decomposition of $T_0$. Its $m + \binom{m}{2}$ summands lie in the mutually orthogonal normal subspaces $\calH_{\{j\}}$ ($1 \le j \le m$) and $\calE_{\{j, \ell\}}$ ($1 \le j < \ell \le m$). For \emph{every} real-analytic curve $\gamma : \R \to \calT$ with $\gamma(0) = T_0$ and $\gamma(s) \in \calM_r$ near $0$ (the Lean-verified class; the proof below also applies to smooth curves, which is not formalized),
+  \begin{equation}\label{eq:normal-accel}
+    \calP_{T_0}^\perp\bigl(\ddot\gamma(0)\bigr) = \II_{T_0}\bigl(\dot\gamma(0), \dot\gamma(0)\bigr).
+  \end{equation}
+  \item \emph{Universal minimality (recovering~\cite{HeatonEtAl2023}):} For every orthonormal basis $\{e_1, \dots, e_p\}$ of $\sfT_{T_0}\calM_r$,
+  \begin{equation}\label{eq:minimality}
+    H_{T_0} = \sum_{a=1}^p \II_{T_0}(e_a, e_a) = 0.
+  \end{equation}
+  \item \emph{Universally non-positive Ricci curvature:} For every orthonormal basis $\{e_1, \dots, e_p\}$ of $\sfT_{T_0}\calM_r$ and every $V \in \sfT_{T_0}\calM_r$, $\Ric_{T_0}(V, V) = -\sum_{a=1}^p \|\II_{T_0}(V, e_a)\|_F^2 \le 0$. Moreover (analytical refinement), setting $G_\ell := C_{(\ell)} C_{(\ell)}^\top \succ 0$, $\Ric_{T_0}$ is strictly block-diagonal with respect to $\calE_\emptyset \oplus^\perp \bigoplus_{j=1}^m \sfT_{T_0}^{(j)}$ and satisfies
+  \begin{equation}\label{eq:ricci-exact}
+    -\Ric_{T_0}(V, V) = \sum_{j=1}^m (r_{-j} - r_j)\|\dot U_j\|_F^2 + \sum_{\ell=1}^m (d_\ell - r_\ell)\!\left(\|G_\ell^{-1/2}\dot C_{(\ell)} Q_\ell^\perp\|_F^2 + \sum_{j \neq \ell} \|(C \times_j \dot U_j) \times_\ell G_\ell^{-1/2}\|_F^2\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Let $\gamma$ be any smooth curve in $\calM_r$ through $T_0$ with $\dot\gamma(0) = V$ having gauge $(\dot C, \dot U_1, \dots, \dot U_m)$. We first compute $\calP_{T_0}^\perp(\ddot\gamma_V(0))$ for the polynomial curve $\gamma_V(s) = (C + s\dot C) \times_{k=1}^m (U_k + s\dot U_k)$. Differentiating twice at $s = 0$ by the $(m+1)$-linear product rule (each factor is affine, so its second derivative vanishes):
+\[
+  \ddot\gamma_V(0) = 2\sum_{j=1}^m (\dot C \times_j \dot U_j) \times_{k \neq j} U_k + \sum_{1 \le j \neq \ell \le m} C \times_j \dot U_j \times_\ell \dot U_\ell \times_{k \neq j, \ell} U_k.
+\]
+Since $U_j^\top \dot U_j = 0$, the $j$-th term of the first sum lies in $\calE_{\{j\}}$, where $\calP_{T_0}^\perp$ right-multiplies its mode-$j$ matrix $2\dot U_j \dot C_{(j)}$ by $Q_j^\perp$, giving $H_j(V, V)$. Every term with $j \neq \ell$ already lies in $\calE_{\{j, \ell\}} \subseteq \sfN_{T_0}\calM_r$, where $\calP_{T_0}^\perp = \Id$, giving $\sum_{j < \ell} E_{j, \ell}(V, V)$. Thus $\calP_{T_0}^\perp(\ddot\gamma_V(0)) = \II_{T_0}(V, V)$.
+
+To show that $\calP_{T_0}^\perp(\ddot\gamma(0)) = \calP_{T_0}^\perp(\ddot\gamma_V(0))$ for \emph{every} smooth curve $\gamma$ in $\calM_r$ with $\gamma(0) = T_0$ and $\dot\gamma(0) = V$ (hence proving~\eqref{eq:normal-accel} and gauge-independence via polarization $\II_{T_0}(V, W) = \frac{1}{4}(\II_{T_0}(V+W, V+W) - \II_{T_0}(V-W, V-W))$), observe that any normal vector in $\sfN_{T_0}\calM_r$ is spanned by rank-one mode-$j$ factorized constraints of the form $u \otimes w$ where $u \in \col(\mat_j(T_0))^\perp$ and $w \in \ker(\mat_j(T_0)) \subseteq \R^{d_{-j}}$ (indeed, for every $X \in \calH_{\{j\}}$ or $\calE_S$ with $|S| \ge 2$ and $j \in S$, every column of $\mat_j(X)$ lies in $\col(U_j)^\perp$ and every row lies in $\ker(\mat_j(T_0))$). For any such $u, w$ and any smooth curve $\gamma$ in $\calM_r$ through $T_0$, the smooth projector $P_j(s) := A_j(s)(A_j(s)^\top A_j(s))^{-1} A_j(s)^\top$ from Lemma~\ref{lem:tucker-geom}(3) satisfies $(I - P_j(s))\mat_j(\gamma(s)) = 0$ identically near $0$, whence $u(s) := (I - P_j(s))u$ satisfies $u(0) = u$ and $u(s)^\top \mat_j(\gamma(s)) w = 0$ identically near $0$. Differentiating twice at $s = 0$ and using $\mat_j(T_0) w = 0$ yields
+\[
+  u^\top \mat_j(\ddot\gamma(0)) w + 2 \dot u(0)^\top \mat_j(\dot\gamma(0)) w = 0.
+\]
+Crucially, $\dot u(0) = -\dot P_j(0) u$ depends \emph{only} on $\dot\gamma(0) = V$ (because $P_j(s)$ is a smooth function of $\mat_j(\gamma(s))$ alone), so $u^\top \mat_j(\ddot\gamma(0)) w = -2\dot u(0)^\top \mat_j(V) w$ is identical for $\gamma$ and $\gamma_V$. Thus $\ddot\gamma(0) - \ddot\gamma_V(0) \perp \sfN_{T_0}\calM_r$, i.e., $\calP_{T_0}^\perp(\ddot\gamma(0)) = \calP_{T_0}^\perp(\ddot\gamma_V(0)) = \II_{T_0}(V, V)$. Mutual orthogonality of $\calH_{\{j\}}$ and $\calE_{\{j, \ell\}}$ follows directly from Lemma~\ref{lem:tucker-geom}(2).
+
+(2) By basis invariance of the trace of a symmetric bilinear form on $\sfT_{T_0}\calM_r$,
+\[
+  \sum_{a=1}^p \II_{T_0}(e_a, e_a) = \sum_{b=1}^p \II_{T_0}(f_b, f_b)
+\]
+for any orthonormal basis $\{f_b\}_{b=1}^p$ of $\sfT_{T_0}\calM_r$ adapted to $\calE_\emptyset \oplus^\perp \bigoplus_{j=1}^m \sfT_{T_0}^{(j)}$. Every adapted basis vector $f_b$ belongs to a single block, so $\gamma_{f_b}(s) = T_0 + s f_b$ is affine (Lemma~\ref{lem:tucker-geom}(3)), whence $\II_{T_0}(f_b, f_b) = 0$ for every $b$ and $H_{T_0} = 0$.
+
+(3) Substituting $H_{T_0} = 0$ into~\eqref{eq:mean-ricci-def} immediately yields $\Ric_{T_0}(V, V) = -\sum_{a=1}^p \|\II_{T_0}(V, e_a)\|_F^2 \le 0$. For the analytical block-diagonal identity~\eqref{eq:ricci-exact}, label the $m + 1$ tangent blocks by $0$ ($\calE_\emptyset$) and $1, \dots, m$ ($\sfT_{T_0}^{(j)}$). If $V$ lies in block $p$ and $W$ lies in block $q \neq p$, then for any adapted basis vector $f_b$ in block $r$, either $r \in \{p, q\}$ (killing one of $\II_{T_0}(V, f_b)$ or $\II_{T_0}(W, f_b)$) or $r \notin \{p, q\}$ (placing $\II_{T_0}(V, f_b)$ and $\II_{T_0}(W, f_b)$ in the distinct, orthogonal normal blocks $\{p, r\}$ and $\{q, r\}$); hence $\Ric_{T_0}(V, W) = 0$. Evaluating $\sum_b \|\II_{T_0}(V, f_b)\|_F^2$ with the standard ONB $\{E_\alpha\}$ on $\calE_\emptyset$ (giving $\sum_\alpha \|\dot U_j (E_\alpha)_{(j)} Q_j^\perp\|_F^2 = \|\dot U_j\|_F^2 \|Q_j^\perp\|_F^2 = (r_{-j} - r_j)\|\dot U_j\|_F^2$) and the ONB $f_{\ell; s, t}$ on $\sfT_{T_0}^{(\ell)}$ with gauge $\tilde U_\ell = u_s^\perp (G_\ell^{-1/2} v_t)^\top$ (where $\{u_s^\perp\}_{s=1}^{d_\ell - r_\ell}$ is an ONB of $\col(U_\ell)^\perp$ and $\{v_t\}_{t=1}^{r_\ell}$ is an ONB of $\R^{r_\ell}$, so $\|\tilde U_\ell C_{(\ell)}\|_F^2 = 1$) gives~\eqref{eq:ricci-exact}.
+\end{proof}
+
+\begin{remark}[Relation to Heidel--Schulz~\cite{HeidelSchulz2018}, Feppon--Lermusiaux~\cite{FepponLermusiaux2018}, and Heaton--Kozhasov--Venturello~\cite{HeatonEtAl2023}]
+Differentiating $\calP_{\gamma(s)}(\eta) = 0$ along curves recovers the Weingarten (shape) operator $A_\eta(V) = (D_V \calP_{T_0})(\eta)$ of~\cite{HeidelSchulz2018} (Lemma~3.6 and Corollary~3.7) as the exact adjoint of~\eqref{eq:sff-closed}: $\langle A_\eta(V), W \rangle = \langle \II_{T_0}(V, W), \eta \rangle$. At $m = 2$, $Q_j^\perp = 0$ and~\eqref{eq:sff-closed} collapses to $\II_{T_0}(V, W) = E_{1,2}(V, W)$, matching~\cite[Eqs.~(28)--(29)]{FepponLermusiaux2018}. Minimality~\eqref{eq:minimality} recovers the main theorem of~\cite{HeatonEtAl2023} directly from the affine-ruling property of the $m + 1$ orthogonal tangent blocks.
+\end{remark}
+
+\section{Universal Dimension- and Rank-Free Curvature Envelope and Rank-One Breakdown}\label{sec:curvature}
+
+The key algebraic ingredient behind our universal dimension- and rank-free curvature bounds is an elementary sharp quadratic-form inequality on $\R^{m+1}$ (formalized in \code{Proof.lean} as \code{sum\_\allowbreak pair\_\allowbreak sym\_\allowbreak sq\_\allowbreak le}, line~3696).
+
+\begin{lemma}[Sharp symmetric pair-sum inequality; \code{sum\_\allowbreak pair\_\allowbreak sym\_\allowbreak sq\_\allowbreak le}]\label{lem:pair-sym}
+For every integer $m \ge 1$ and all vectors $x, y \in \R^{m+1}$,
+\begin{equation}\label{eq:pair-sym}
+  \sum_{0 \le p < q \le m} (x_p y_q + x_q y_p)^2
+  \le \frac{2m}{m + 1}\,\|x\|_2^2\,\|y\|_2^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expanding the full double sum over $0 \le p, q \le m$ and separating the diagonal $p = q$ gives
+\[
+  2\sum_{0 \le p < q \le m} (x_p y_q + x_q y_p)^2
+  = \sum_{p, q = 0}^m (x_p y_q + x_q y_p)^2 - 4\sum_{p=0}^m x_p^2 y_p^2
+  = 2\|x\|_2^2 \|y\|_2^2 + 2\langle x, y \rangle^2 - 4\sum_{p=0}^m x_p^2 y_p^2.
+\]
+By Cauchy--Schwarz on $\R^{m+1}$, $\langle x, y \rangle^2 \le (m + 1)\sum_{p=0}^m x_p^2 y_p^2$, so
+\[
+  \langle x, y \rangle^2 - 2\sum_{p=0}^m x_p^2 y_p^2
+  \le \left(1 - \frac{2}{m + 1}\right)\langle x, y \rangle^2
+  \le \frac{m - 1}{m + 1}\,\|x\|_2^2\,\|y\|_2^2,
+\]
+since $1 - \frac{2}{m+1} = \frac{m-1}{m+1} \ge 0$ for $m \ge 1$. Adding $\|x\|_2^2 \|y\|_2^2$ yields~\eqref{eq:pair-sym}.
+\end{proof}
+
+\begin{theorem}[Universal dimension- and rank-free curvature envelope on $\calM_r$; \code{secondFundForm\_\allowbreak normSq\_\allowbreak le}, \code{sectionalCurvature\_\allowbreak bounds}, \code{riemannCurvature\_\allowbreak bound}]\label{thm:curv-envelope}
+Let $m \ge 1$, $1 \le r_j \le d_j$ for all $j \in [m]$, and $T_0 \in \calM_r$ with $\smin(T_0) > 0$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Second fundamental form norm bound:} For all $V, W \in \sfT_{T_0}\calM_r$,
+  \begin{equation}\label{eq:sff-bound}
+    \|\II_{T_0}(V, W)\|_F^2
+    \le \frac{2m}{(m + 1)\,\smin(T_0)^2}\,\|V\|_F^2\,\|W\|_F^2.
+  \end{equation}
+  \item \emph{Sectional curvature envelope:} For all linearly independent unit tangent vectors $V, W \in \sfT_{T_0}\calM_r$ ($\|V\|_F = \|W\|_F = 1$),
+  \begin{equation}\label{eq:sec-curv-lean}
+    -\frac{4m}{(m + 1)\,\smin(T_0)^2}
+    \le K_{T_0}(V, W)
+    \le \frac{2m}{(m + 1)\,\smin(T_0)^2}.
+  \end{equation}
+  \item \emph{Riemann curvature 4-tensor bound:} For all $X, Y, Z, W \in \sfT_{T_0}\calM_r$,
+  \begin{equation}\label{eq:riemann-bound}
+    \bigl|\langle R_{T_0}(X, Y)Z, W \rangle\bigr|
+    \le \frac{4m}{(m + 1)\,\smin(T_0)^2}\,\|X\|_F\,\|Y\|_F\,\|Z\|_F\,\|W\|_F.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Write $T_0 = C \times_1 U_1 \cdots \times_m U_m$ and let $(\dot C, \dot U_1, \dots, \dot U_m)$ and $(\tilde C, \tilde U_1, \dots, \tilde U_m)$ be the unique gauges of $V$ and $W$. Set $x_0 := \|\dot C\|_F$, $x_j := \|\dot U_j C_{(j)}\|_F$ ($j \in [m]$), $y_0 := \|\tilde C\|_F$, $y_j := \|\tilde U_j C_{(j)}\|_F$ ($j \in [m]$), so $\|x\|_2 = \|V\|_F$ and $\|y\|_2 = \|W\|_F$ by~\eqref{eq:gauge-rep}. By row-wise coercivity~\eqref{eq:row-coercivity}, $\|\dot U_j\|_F \le x_j / \smin(T_0)$ and $\|\tilde U_j\|_F \le y_j / \smin(T_0)$. Using Frobenius submultiplicativity $\|AB\|_F \le \|A\|_F \|B\|_F$, non-expansiveness $\|Q_j^\perp\|_\op \le 1$, and orthogonality of $U_k$:
+\begin{itemize}[leftmargin=1.5em]
+  \item For each $j \in [m]$,
+  \[
+    \|H_j(V, W)\|_F
+    = \bigl\|(\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)}) Q_j^\perp\bigr\|_F
+    \le \|\tilde U_j\|_F \|\dot C\|_F + \|\dot U_j\|_F \|\tilde C\|_F
+    \le \frac{x_0 y_j + x_j y_0}{\smin(T_0)}.
+  \]
+  \item For each pair $1 \le j < \ell \le m$, unfolding $C \times_j \dot U_j \times_\ell \tilde U_\ell \times_{k \neq j, \ell} U_k$ in mode $j$ yields $\dot U_j M_{j,\ell}$ where $\|M_{j,\ell}\|_F = \|C \times_\ell \tilde U_\ell \times_{k \neq \ell} U_k\|_F = \|\tilde U_\ell C_{(\ell)}\|_F = y_\ell$. Hence $\|C \times_j \dot U_j \times_\ell \tilde U_\ell\|_F \le \|\dot U_j\|_F y_\ell \le x_j y_\ell / \smin(T_0)$, and symmetrically $\|C \times_j \tilde U_j \times_\ell \dot U_\ell\|_F \le x_\ell y_j / \smin(T_0)$. By the triangle inequality,
+  \[
+    \|E_{j, \ell}(V, W)\|_F \le \frac{x_j y_\ell + x_\ell y_j}{\smin(T_0)}.
+  \]
+\end{itemize}
+Because the $m + \binom{m}{2} = \binom{m+1}{2}$ summands $H_j(V, W)$ and $E_{j, \ell}(V, W)$ are pairwise orthogonal (Theorem~\ref{thm:second-fund-form}(1)), Pythagoras and Lemma~\ref{lem:pair-sym} yield
+\begin{align*}
+  \|\II_{T_0}(V, W)\|_F^2
+  &= \sum_{j=1}^m \|H_j(V, W)\|_F^2 + \sum_{1 \le j < \ell \le m} \|E_{j, \ell}(V, W)\|_F^2 \\
+  &\le \frac{1}{\smin(T_0)^2}\sum_{0 \le p < q \le m} (x_p y_q + x_q y_p)^2
+  \le \frac{2m}{(m + 1)\,\smin(T_0)^2}\|V\|_F^2\|W\|_F^2.
+\end{align*}
+
+(2) Set $B := 2m/((m + 1)\smin(T_0)^2)$. Since $K_{T_0}(V, W)$ depends only on $\spn\{V, W\}$, we may assume $V \perp W$, so that the denominator in~\eqref{eq:sec-curv-def} equals $1$. For such unit $V, W \in \sfT_{T_0}\calM_r$, part~(1) gives $\|\II_{T_0}(V, V)\|_F^2 \le B$, $\|\II_{T_0}(W, W)\|_F^2 \le B$, and $\|\II_{T_0}(V, W)\|_F^2 \le B$. By Cauchy--Schwarz, $|\langle \II_{T_0}(V, V), \II_{T_0}(W, W) \rangle| \le B$. Substituting into $K_{T_0}(V, W) = \langle \II_{T_0}(V, V), \II_{T_0}(W, W) \rangle - \|\II_{T_0}(V, W)\|_F^2$ yields $-2B \le K_{T_0}(V, W) \le B$.
+
+(3) Applying Cauchy--Schwarz and part~(1) to each of the two terms in the Gauss equation~\eqref{eq:gauss-eq} yields
+\begin{align*}
+  \bigl|\langle R_{T_0}(X, Y)Z, W \rangle\bigr|
+  &\le \|\II_{T_0}(X, W)\|_F \|\II_{T_0}(Y, Z)\|_F + \|\II_{T_0}(X, Z)\|_F \|\II_{T_0}(Y, W)\|_F \\
+  &\le 2B\,\|X\|_F\|Y\|_F\|Z\|_F\|W\|_F. \qedhere
+\end{align*}
+\end{proof}
+
+A concise complexification argument sharpens the lower bound in~\eqref{eq:sec-curv-lean} by a factor of~$2$ and yields the exact sharp bound for $m = 2$ as well as an operator-norm bound for the self-adjoint Jacobi operator. (We present this explicitly as an analytical refinement; \code{Proof.lean} formalizes the real-only bound~\eqref{eq:sec-curv-lean}.)
+
+\begin{proposition}[Complexification tightening, sharp $m = 2$ theorem, and Jacobi-operator bound; analytical refinement]\label{prop:complex-curv}
+Let $m \ge 2$, $1 \le r_j \le d_j$, and $T_0 \in \calM_r$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item Extending $\II_{T_0}$ $\C$-bilinearly to $\sfT_{T_0}\calM_r \otimes \C$, every $Z \in \sfT_{T_0}\calM_r \otimes \C$ satisfies
+  \[
+    \|\II_{T_0}(Z, Z)\|_F \le \sqrt{\frac{2m}{m+1}}\,\frac{\|Z\|_F^2}{\smin(T_0)}.
+  \]
+  For every orthonormal pair $V, W \in \sfT_{T_0}\calM_r$ and $Z := V + \mathrm{i}W$,
+  \begin{equation}\label{eq:complex-gauss}
+    -K_{T_0}(V, W) = \frac{1}{4}\|\II_{T_0}(Z, Z)\|_F^2 - \left\|\frac{\II_{T_0}(V, V) + \II_{T_0}(W, W)}{2}\right\|_F^2 \le \frac{1}{4}\|\II_{T_0}(Z, Z)\|_F^2.
+  \end{equation}
+  Consequently, every 2-plane $\sigma \subseteq \sfT_{T_0}\calM_r$ satisfies
+  \begin{equation}\label{eq:sec-curv-sharp}
+    \bigl|K_{T_0}(\sigma)\bigr| \le \frac{2m}{(m + 1)\,\smin(T_0)^2} < \frac{2}{\smin(T_0)^2}.
+  \end{equation}
+  Whenever $Q_j^\perp = 0$ for all $j \in [m]$ (in particular for $m = 2$ and all square-unfolding ranks $r_j = r_{-j}$), the constant $\frac{2m}{m+1}$ improves to $\frac{2(m-1)}{m}$.
+  \item \emph{Exact sharp $m = 2$ theorem:} For $m = 2$ and any rank $r = (k, k)$ ($1 \le k \le \min(d_1, d_2)$), $|K_{T_0}(\sigma)| \le 1/\smin(T_0)^2$, with both $+1/\smin^2$ and $-1/\smin^2$ attained whenever $k \ge 2$ and $d_1, d_2 \ge k + 1$.
+  \item \emph{Self-adjoint Jacobi operator:} For every $\delta \in \sfT_{T_0}\calM_r$, the operator $J_\delta(u) := R_{T_0}(u, \delta)\delta$ on $\sfT_{T_0}\calM_r$ is self-adjoint and satisfies
+  \begin{equation}\label{eq:jacobi-op-bound}
+    \bigl|\langle J_\delta(u), v \rangle\bigr|
+    \le \frac{2m}{(m + 1)\,\smin(T_0)^2}\,\|\delta\|_F^2\,\|u\|_F\,\|v\|_F
+    \qquad (\forall u, v \in \sfT_{T_0}\calM_r).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Let $Z = V + \mathrm{i}W$ have complex gauge $(\widehat C, \widehat U_1, \dots, \widehat U_m)$ with $z_0 := \|\widehat C\|_F$, $z_j := \|\widehat U_j C_{(j)}\|_F$ ($\sum_{p=0}^m z_p^2 = \|Z\|_F^2$). By the complex version of~\eqref{eq:row-coercivity} and Frobenius submultiplicativity over $\C$, $\|H_j(Z, Z)\|_F \le 2 z_0 z_j / \smin(T_0)$ and $\|E_{j, \ell}(Z, Z)\|_F \le 2 z_j z_\ell / \smin(T_0)$, so
+\[
+  \smin(T_0)^2\,\|\II_{T_0}(Z, Z)\|_F^2
+  \le 4\sum_{0 \le p < q \le m} z_p^2 z_q^2
+  = 2\Bigl(\|z\|_2^4 - \sum_{p=0}^m z_p^4\Bigr)
+  \le 2\Bigl(1 - \frac{1}{m + 1}\Bigr)\|z\|_2^4
+  = \frac{2m}{m + 1}\,\|Z\|_F^4.
+\]
+By $\C$-bilinearity and symmetry, $\II_{T_0}(Z, Z) = (\II_{T_0}(V, V) - \II_{T_0}(W, W)) + 2\mathrm{i}\,\II_{T_0}(V, W)$. Taking squared Hermitian norm and applying the parallelogram identity $\|a - b\|_F^2 = \|a + b\|_F^2 - 4\langle a, b \rangle$ gives
+\[
+  \|\II_{T_0}(Z, Z)\|_F^2 = \|\II_{T_0}(V, V) + \II_{T_0}(W, W)\|_F^2 - 4 K_{T_0}(V, W),
+\]
+proving~\eqref{eq:complex-gauss}. Since $\|Z\|_F^2 = 2$ for orthonormal $V, W$, $-K_{T_0}(V, W) \le \frac{1}{4}\cdot\frac{2m}{m+1}\cdot\frac{4}{\smin(T_0)^2} = \frac{2m}{(m+1)\smin(T_0)^2}$; combined with Theorem~\ref{thm:curv-envelope}(2) this yields~\eqref{eq:sec-curv-sharp}. When $Q_j^\perp \equiv 0$, $H_j \equiv 0$, so the index $p = 0$ is absent and $m + 1$ drops to $m$, giving $\frac{2(m-1)}{m}$.
+
+(2) At $m = 2$, $Q_1^\perp = Q_2^\perp = 0$ and $\frac{2(2-1)}{2} = 1$. Attainment of $+1/\smin^2$ is given at $C = I_2$, $\dot U_1 = \dot U_2 = \frac{1}{\sqrt 2} e_2 e_0^\top$, $\tilde U_1 = \tilde U_2 = \frac{1}{\sqrt 2} e_2 e_1^\top$ ($\II(V,V) = \II(W,W) = e_{22}$, $\II(V,W) = 0$); attainment of $-1/\smin^2$ is the $m = 2$ case of the complex-Segre family in Proposition~\ref{prop:breakdown-witnesses} below.
+
+(3) By the Gauss equation~\eqref{eq:gauss-eq}, $\langle J_\delta(u), v \rangle = \langle \II_{T_0}(u, v), \II_{T_0}(\delta, \delta) \rangle - \langle \II_{T_0}(u, \delta), \II_{T_0}(\delta, v) \rangle$ is symmetric in $(u, v)$, so $J_\delta$ is self-adjoint. For every $u \in \sfT_{T_0}\calM_r$, $|\langle J_\delta(u), u \rangle| = |K_{T_0}(u, \delta)|(\|u\|_F^2\|\delta\|_F^2 - \langle u, \delta \rangle^2) \le \frac{2m}{(m+1)\smin(T_0)^2}\|\delta\|_F^2\|u\|_F^2$. Since the operator norm of a self-adjoint operator equals its numerical radius $\sup_{\|u\|=1}|\langle J_\delta(u), u \rangle|$, \eqref{eq:jacobi-op-bound} follows.
+\end{proof}
+
+\subsection{Exact Rank-One Recovery and Breakdown of Both Rank-One Bounds at General Rank}\label{subsec:rank1-breakdown}
+
+At multilinear rank $r = (1, \dots, 1)$, our closed-form $\II_{T_0}$ yields a short elementary proof of Swijsen's rank-one Segre curvature bounds~\cite[Cor.~6.2.4]{Swijsen2022}.
+
+\begin{theorem}[Exact rank-one recovery; \code{rankOne\_\allowbreak sectionalCurvature\_\allowbreak bounds}]\label{thm:rank1}
+Let $m \ge 1$, $r_j = 1 \le d_j$ for all $j \in [m]$, and $T_0 \in \calM_{(1, \dots, 1)}$. Then for every pair of linearly independent unit tangent vectors $V, W \in \sfT_{T_0}\calM_{(1, \dots, 1)}$,
+\begin{equation}\label{eq:swijsen}
+  -\frac{1}{\|T_0\|_F^2} \le K_{T_0}(V, W) \le 0.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Write $T_0 = c \bigotimes_{j=1}^m u_j$ with $c \in \R \setminus \{0\}$ ($c^2 = \|T_0\|_F^2$) and unit vectors $u_j \in \R^{d_j}$. Since $r_j = r_{-j} = 1$, $Q_j^\perp = 0$ and $H_j \equiv 0$. As in Theorem~\ref{thm:curv-envelope}(2), we may assume $V \perp W$, so that $K_{T_0}(V, W) = \langle \II_{T_0}(V, V), \II_{T_0}(W, W) \rangle - \|\II_{T_0}(V, W)\|_F^2$. For gauges $(\dot c, \dot u_j)$ and $(\tilde c, \tilde u_j)$ with $\dot u_j, \tilde u_j \perp u_j$, set $a_j := c\dot u_j$ and $b_j := c\tilde u_j$. By~\eqref{eq:gauge-rep}, $\sum_{j=1}^m \|a_j\|_2^2 \le \|V\|_F^2 = 1$ and $\sum_{j=1}^m \|b_j\|_2^2 \le \|W\|_F^2 = 1$. On each mutually orthogonal block $\calE_{\{j, \ell\}}$ ($1 \le j < \ell \le m$), $E_{j, \ell}(V, W) = c^{-1}(a_j \otimes b_\ell + b_j \otimes a_\ell) \otimes \bigotimes_{k \neq j, \ell} u_k$, so its Gauss contribution satisfies
+\[
+  c^2\bigl(\langle E_{j, \ell}(V, V), E_{j, \ell}(W, W) \rangle - \|E_{j, \ell}(V, W)\|_F^2\bigr)
+  = 2\langle a_j, b_j \rangle \langle a_\ell, b_\ell \rangle - \|a_j\|_2^2 \|b_\ell\|_2^2 - \|b_j\|_2^2 \|a_\ell\|_2^2 \le 0
+\]
+by Cauchy--Schwarz and AM--GM. Summing over $1 \le j < \ell \le m$ proves $K_{T_0}(V, W) \le 0$ and
+\[
+  -c^2 K_{T_0}(V, W)
+  = \Bigl(\sum_{j=1}^m \|a_j\|_2^2\Bigr)\Bigl(\sum_{\ell=1}^m \|b_\ell\|_2^2\Bigr)
+    - \Bigl(\sum_{j=1}^m \langle a_j, b_j \rangle\Bigr)^2
+    + \sum_{j=1}^m \bigl(\langle a_j, b_j \rangle^2 - \|a_j\|_2^2 \|b_j\|_2^2\bigr)
+  \le 1 \cdot 1 - 0 + 0 = 1. \qedhere
+\]
+\end{proof}
+
+Crucially, \emph{both} inequalities in~\eqref{eq:swijsen} fail already at minimal general rank $r = (2, 2, 2)$, proving that Ma and Xia's rank-one proof cannot be extended by importing Swijsen's rank-one curvature bounds.
+
+\begin{proposition}[Breakdown of rank-one curvature bounds at general rank]\label{prop:breakdown-witnesses}
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Strictly positive sectional curvature ($K > 0$):} On $\calM_{(2, 2, 2)} \subset \R^{3 \times 3 \times 3}$ at $T_0 = e_{000} + e_{111}$ ($\smin(T_0) = 1$, $U_j = [I_2;\, 0]$), define orthonormal tangent vectors $V, W \in \sfT_{T_0}\calM_{(2,2,2)}$ via the gauges $\dot C = \frac{1}{\sqrt 2} e_{001}$, $\dot U_1 = \frac{1}{\sqrt 2} e_2 e_0^\top$, $\dot U_2 = \dot U_3 = 0$, and $\tilde C = \frac{1}{\sqrt 2} e_{101}$, $\tilde U_1 = \frac{1}{\sqrt 2} e_2 e_1^\top$, $\tilde U_2 = \tilde U_3 = 0$. Then $\II_{T_0}(V, V) = \II_{T_0}(W, W) = e_{201} \in \calH_{\{1\}}$ and $\II_{T_0}(V, W) = 0$, yielding
+  \[
+    K_{T_0}(V, W) = +\frac{1}{\smin(T_0)^2} = +1 > 0.
+  \]
+  \item \emph{Breakdown of Swijsen's $-1/\smin^2$ lower bound:} On $\calM_{(2, 2, 2)} \subset \R^{4 \times 4 \times 4}$ with $U_j = [I_2;\, 0_{2 \times 2}]$ and the complex-Segre realification core $C^{(3)}_{a, b, c} := \operatorname{Re}(\mathrm{i}^{a+b+c}) \in \{-1, 0, +1\}$ ($a, b, c \in \{0, 1\}$), we have $C^{(3)}_{(j)}(C^{(3)}_{(j)})^\top = 2 I_2$ for all $j \in \{1, 2, 3\}$ and $\smin(T_0) = \sqrt{2}$. Taking $\dot C = \tilde C = 0$ and, with $s := 1/\sqrt{12}$,
+  \[
+    \dot U_j := s\begin{pmatrix} 0_{2 \times 2} \\ I_2 \end{pmatrix},
+    \qquad
+    \tilde U_j := s\begin{pmatrix} 0_{2 \times 2} \\ J \end{pmatrix},
+    \qquad
+    J := \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}
+    \qquad (j \in \{1, 2, 3\}),
+  \]
+  defines an orthonormal tangent pair $V, W \in \sfT_{T_0}\calM_{(2, 2, 2)}$ with $\langle \II_{T_0}(V, V), \II_{T_0}(W, W) \rangle = -\frac{1}{3}$ and $\|\II_{T_0}(V, W)\|_F^2 = \frac{1}{3}$, yielding
+  \[
+    K_{T_0}(V, W) = -\frac{2}{3} = -\frac{4}{3\,\smin(T_0)^2} < -\frac{1}{\smin(T_0)^2} = -\frac{1}{2}.
+  \]
+  \item \emph{Infinite-$m$ complex-Segre family (analytical generalization):} For every $m \ge 2$, taking $d = (4, \dots, 4)$, $r = (2, \dots, 2)$, $U_j = [I_2;\, 0]$, $C^{(m)}_{i_1, \dots, i_m} := \operatorname{Re}(\mathrm{i}^{i_1 + \cdots + i_m})$ ($\smin(T_0) = 2^{(m-2)/2}$), and $\dot U_j = \alpha [0;\, I_2]$, $\tilde U_j = \alpha [0;\, J]$ with $\alpha := (m \cdot 2^{m-1})^{-1/2}$ produces an orthonormal holomorphic tangent plane with
+  \[
+    K_{T_0}(V, W)\,\smin(T_0)^2 = -\frac{2(m - 1)}{m} \xrightarrow{\;m \to \infty\;} -2.
+  \]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Since $C = e_{000} + e_{111}$, $C_{(1)} C_{(1)}^\top = I_2$, so $\smin(T_0) = 1$. By~\eqref{eq:gauge-rep}, $\|V\|_F^2 = \frac{1}{2} + \frac{1}{2} = 1$, $\|W\|_F^2 = 1$, and $\langle V, W \rangle = 0$ because $V = \frac{1}{\sqrt 2}(e_{001} + e_{200})$ and $W = \frac{1}{\sqrt 2}(e_{101} + e_{211})$ have disjoint entry supports. All $E_{j, \ell}$ vanish since $\dot U_k = \tilde U_k = 0$ for $k \ge 2$. In mode~$1$, the index $(0, 1)$ lies in $\ker(C_{(1)})$ (as $C_{001} = C_{101} = 0$), so $Q_1^\perp$ fixes row entries supported at $(0, 1)$; direct evaluation of $H_1$ yields $\II_{T_0}(V, V) = \II_{T_0}(W, W) = e_{201}$ and $\II_{T_0}(V, W) = 0$, giving $K_{T_0}(V, W) = 1 - 0 = 1$.
+
+(2)--(3) Write $z := (e_0 + \mathrm{i}e_1)^{\otimes (m-1)} = a + \mathrm{i}b \in \C^{2^{m-1}}$. Since $z^\top z = (1^2 + \mathrm{i}^2)^{m-1} = 0$, we have $\|a\|_2^2 = \|b\|_2^2$ and $\langle a, b \rangle = 0$; combined with $\|a\|_2^2 + \|b\|_2^2 = 2^{m-1}$, each unfolding $C^{(m)}_{(j)}$ has rows $a^\top, -b^\top$ satisfying $C^{(m)}_{(j)}(C^{(m)}_{(j)})^\top = 2^{m-2} I_2$, so $\smin(T_0) = 2^{(m-2)/2}$ and $\|C^{(m)}\|_F^2 = 2^{m-1}$. Since $\dot U_j^\top \dot U_j = \tilde U_j^\top \tilde U_j = \alpha^2 I_2$ and $\dot U_j^\top \tilde U_j = \alpha^2 J$ (skew-symmetric), $\|V\|_F^2 = \|W\|_F^2 = m \alpha^2 \|C^{(m)}\|_F^2 = 1$ and $\langle V, W \rangle = 0$. Since $\dot C = \tilde C = 0$, $H_j \equiv 0$. On each of the $\binom{m}{2}$ orthogonal blocks $\calE_{\{j, \ell\}}$, the identity $(C^{(m)} \times_j J \times_\ell J) = -C^{(m)}$ (from $J(e_0 + \mathrm{i}e_1) = -\mathrm{i}(e_0 + \mathrm{i}e_1)$ and $(-\mathrm{i})^2 = -1$) gives $E_{j, \ell}(W, W) = -E_{j, \ell}(V, V)$ and $\|E_{j, \ell}(V, V)\|_F^2 = \|E_{j, \ell}(V, W)\|_F^2 = 4 \alpha^4 \|C^{(m)}\|_F^2 = 4 \alpha^4 \cdot 2^{m-1}$. Summing over all $\binom{m}{2}$ blocks yields
+\[
+  K_{T_0}(V, W) = -2\binom{m}{2} \cdot 4\alpha^4 \cdot 2^{m-1}
+  = -4m(m-1) \cdot \frac{2^{m-1}}{m^2 \cdot 2^{2m-2}}
+  = -\frac{2(m-1)}{m \cdot 2^{m-2}}
+  = -\frac{2(m-1)}{m\,\smin(T_0)^2}.
+\]
+Setting $m = 3$ gives $s = \alpha = 1/\sqrt{12}$, $\smin(T_0)^2 = 2$, and $K_{T_0}(V, W) = -2/3 = -4/(3\smin(T_0)^2)$.
+\end{proof}
+
+\begin{remark}[Sharpness gap and open conjectures]\label{rem:sharp-conj}
+Proposition~\ref{prop:complex-curv}(1) proves $|K_{T_0}(\sigma)| \le \frac{2m}{(m+1)\smin(T_0)^2} < \frac{2}{\smin(T_0)^2}$, while Proposition~\ref{prop:breakdown-witnesses}(3) achieves $K_{T_0}(V, W)\,\smin(T_0)^2 = -\frac{2(m-1)}{m} \to -2$. Thus the universal lower curvature constant $2$ is asymptotically sharp as $m \to \infty$, and the finite-$m$ ratio is only $\frac{m^2}{m^2 - 1}$ ($9/8$ at $m = 3$, $16/15$ at $m = 4$). Extensive numerical optimization (\code{explore.py}, \code{probe\_\allowbreak curvature\_\allowbreak sharpness.py} in the companion repository \companionrepo) suggests two sharper conjectures for $m \ge 3$ when $Q_j^\perp \neq 0$:
+\[
+  \text{\emph{(S1)}}\quad
+  \|\II_{T_0}(V, W)\|_F \le \sqrt{\frac{2(m-1)}{m}}\,\frac{\|V\|_F\|W\|_F}{\smin(T_0)},
+  \qquad
+  \text{\emph{(S2)}}\quad
+  -\frac{2(m-1)}{m\,\smin(T_0)^2} \le K_{T_0}(\sigma) \le \frac{1}{\smin(T_0)^2}.
+\]
+Both conjectures remain open for $m \ge 3$ and are \emph{not used anywhere} in this paper.
+\end{remark}
+
+\section{Nonasymptotic Scalar Cram\'er--Rao Lower Bounds on $\calM_r$}\label{sec:scalar-crlb}
+
+We now prove the nonasymptotic first-order (attained) and curvature-tightened second-order CRLBs for scalar estimators $\widehat g_I \in L^2(\Prob_{T_0})$. Matching \code{Proof.lean} directly, our proofs avoid dominated differentiation under the integral sign entirely by working with the exact closed-form Gaussian likelihood-ratio Gram kernel and finite-difference limits.
+
+\subsection{Exact Likelihood-Ratio Gram Kernel and First-Order CRLB}\label{subsec:part1}
+
+Fix $m \ge 2$, feasible $r$, $T_0 \in \calM_r$, $n \ge 1$, and $\sigma > 0$. For any $T \in \calT$, $\Prob_T \ll \Prob_{T_0}$ with Radon--Nikodym derivative
+\begin{equation}\label{eq:lik-ratio}
+  L_T(\mathbf{\omega}, \mathbf{y})
+  := \frac{d\Prob_T}{d\Prob_{T_0}}(\mathbf{\omega}, \mathbf{y})
+  = \exp\!\left(\frac{1}{\sigma^2}\sum_{t=1}^n \bigl(y_t - (T_0)_{\omega_t}\bigr)(T - T_0)_{\omega_t}
+    - \frac{1}{2\sigma^2}\sum_{t=1}^n (T - T_0)_{\omega_t}^2\right).
+\end{equation}
+
+\begin{lemma}[Exact Gaussian likelihood-ratio Gram kernel]\label{lem:gram-kernel}
+For all $T_a, T_b \in \calT$, $L_{T_a}, L_{T_b} \in L^2(\Prob_{T_0})$, $\E_{T_0}[L_{T_a}] = 1$, and
+\begin{equation}\label{eq:gram-kernel}
+  \E_{T_0}\bigl[L_{T_a} L_{T_b}\bigr]
+  = \left(\frac{1}{d^*}\sum_{\omega \in \Omega} \exp\!\left(\frac{(T_a - T_0)_\omega\,(T_b - T_0)_\omega}{\sigma^2}\right)\right)^n.
+\end{equation}
+Consequently, for every $g \in L^2(\Prob_{T_0})$ and every $T \in \calT$, $g \in L^1(\Prob_T)$ with $\E_T[g] = \E_{T_0}[g\,L_T]$ and $\Cov_{T_0}(g, L_T) = \E_T[g] - \E_{T_0}[g]$.
+\end{lemma}
+\begin{proof}
+Write $\Delta_a := T_a - T_0$, $\Delta_b := T_b - T_0$, and $\xi_t := Y_t - (T_0)_{\omega_t} \sim \calN(0, \sigma^2)$ under $\Prob_{T_0}$. By i.i.d.\ factorization across $t \in [n]$ and the Gaussian moment generating function $\E[\exp(u\xi_1)] = \exp(\frac{1}{2}\sigma^2 u^2)$ at $u = (\Delta_{a, \omega} + \Delta_{b, \omega})/\sigma^2$,
+\[
+  \E_{T_0}\bigl[L_{T_a} L_{T_b}\bigr]
+  = \left(\frac{1}{d^*}\sum_{\omega \in \Omega} \exp\!\left(\frac{(\Delta_{a, \omega} + \Delta_{b, \omega})^2 - \Delta_{a, \omega}^2 - \Delta_{b, \omega}^2}{2\sigma^2}\right)\right)^n,
+\]
+which simplifies to~\eqref{eq:gram-kernel}. Setting $T_a = T_b = T$ shows $L_T \in L^2(\Prob_{T_0})$, and Cauchy--Schwarz gives $g L_T \in L^1(\Prob_{T_0})$ for every $g \in L^2(\Prob_{T_0})$.
+\end{proof}
+
+\begin{theorem}[Part~I: Exact nonasymptotic 1st-order constrained CRLB and local attainment; \code{firstOrder\_\allowbreak crlb\_\allowbreak locallyUnbiased}, \code{firstOrder\_\allowbreak crlb\_\allowbreak attained}]\label{thm:part1}
+Let $m \ge 2$, $1 \le r_j \le d_j$ for all $j \in [m]$, $T_0 \in \calM_r$, $I \in \calT$, $n \ge 1$, and $\sigma > 0$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Exact nonasymptotic lower bound (recovering~\cite{GormanHero1990,StoicaNg1998,DoLozano2026,LiSimchiLeviSun2026}):} Every first-order locally unbiased scalar estimator $\widehat g_I \in L^2(\Prob_{T_0})$ at $T_0$ satisfies
+  \begin{equation}\label{eq:part1-crlb}
+    \Var_{T_0}(\widehat g_I) \ge \frac{\sigma^2 d^*}{n}\,\|\calP_{T_0}(I)\|_F^2.
+  \end{equation}
+  \item \emph{Exact local attainment:} The explicit oracle affine estimator
+  \begin{equation}\label{eq:oracle-est}
+    \widehat g_I^{\loc}(\mathbf{\omega}, \mathbf{Y})
+    := \langle T_0, I \rangle + \frac{d^*}{n}\sum_{t=1}^n \bigl(Y_t - (T_0)_{\omega_t}\bigr)\,\bigl(\calP_{T_0}(I)\bigr)_{\omega_t}
+  \end{equation}
+  satisfies $\widehat g_I^{\loc} \in L^2(\Prob_{T_0})$, $\E_{T_0}[\widehat g_I^{\loc}] = \langle T_0, I \rangle$, is first-order locally unbiased at $T_0$ along every real-analytic curve in $\calM_r$, and attains exact equality:
+  \begin{equation}\label{eq:oracle-var}
+    \Var_{T_0}(\widehat g_I^{\loc}) = \frac{\sigma^2 d^*}{n}\,\|\calP_{T_0}(I)\|_F^2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Set $V := \calP_{T_0}(I) \in \sfT_{T_0}\calM_r$, so $\langle V, I \rangle = \|V\|_F^2$. If $\|V\|_F = 0$, \eqref{eq:part1-crlb} is trivial; assume $\|V\|_F > 0$. Let $\gamma := \gamma_V$ be the explicit polynomial curve in $\calM_r$ from Lemma~\ref{lem:tucker-geom}(3), with $\gamma(0) = T_0$ and $\dot\gamma(0) = V$. For every $h > 0$, Lemma~\ref{lem:gram-kernel} and Cauchy--Schwarz in $L^2(\Prob_{T_0})$ give the Chapman--Robbins inequality
+\[
+  \left(\frac{\E_{\gamma(h)}[\widehat g_I] - \E_{T_0}[\widehat g_I]}{h}\right)^2
+  = \left(\frac{\Cov_{T_0}(\widehat g_I, L_{\gamma(h)})}{h}\right)^2
+  \le \Var_{T_0}(\widehat g_I) \cdot \frac{\Var_{T_0}(L_{\gamma(h)})}{h^2}.
+\]
+By local unbiasedness~\eqref{eq:local-unbiased-def}, the left-hand side converges to $\langle V, I \rangle^2 = \|V\|_F^4$ as $h \to 0^+$. On the right-hand side, Lemma~\ref{lem:gram-kernel} gives $\Var_{T_0}(L_{\gamma(h)}) = (1 + u(h))^n - 1 = u(h)\sum_{k=0}^{n-1}(1 + u(h))^k$, where
+\[
+  u(h) := \frac{1}{d^*}\sum_{\omega \in \Omega} \left(\exp\!\left(\frac{(\gamma(h)_\omega - (T_0)_\omega)^2}{\sigma^2}\right) - 1\right).
+\]
+Since $(\gamma(h)_\omega - (T_0)_\omega)/h \to V_\omega$ and $|\exp(x) - (1 + x)| \le 2x^2$ for $|x| \le 1$, we obtain $u(h)/h^2 \to \|V\|_F^2/(\sigma^2 d^*)$ and $u(h) \to 0$ as $h \to 0^+$, whence $\Var_{T_0}(L_{\gamma(h)})/h^2 \to \frac{n}{\sigma^2 d^*}\|V\|_F^2$. Passing to the limit $h \to 0^+$ gives $\|V\|_F^4 \le \Var_{T_0}(\widehat g_I)\frac{n}{\sigma^2 d^*}\|V\|_F^2$; dividing by $\frac{n}{\sigma^2 d^*}\|V\|_F^2 > 0$ proves~\eqref{eq:part1-crlb}.
+
+(2) Under any $\Prob_T$, $\E_T[\widehat g_I^{\loc}] = \langle T_0, I \rangle + \frac{d^*}{n}\cdot n \cdot \frac{1}{d^*}\sum_{\omega} (T - T_0)_\omega V_\omega = \langle T_0, I \rangle + \langle T - T_0, V \rangle$. Setting $T = T_0$ gives $\E_{T_0}[\widehat g_I^{\loc}] = \langle T_0, I \rangle$. For any smooth curve $\gamma$ in $\calM_r$ with $\gamma(0) = T_0$, Lemma~\ref{lem:tucker-geom}(3) ensures $\dot\gamma(0) \in \sfT_{T_0}\calM_r$, so $\frac{d}{ds}\E_{\gamma(s)}[\widehat g_I^{\loc}]\big|_{s=0} = \langle \dot\gamma(0), \calP_{T_0}(I) \rangle = \langle \dot\gamma(0), I \rangle$. Under $\Prob_{T_0}$, the summands $\xi_t V_{\omega_t}$ are i.i.d.\ mean-zero with variance $\sigma^2 \|V\|_F^2 / d^*$, giving~\eqref{eq:oracle-var}.
+\end{proof}
+
+\subsection{Tangentially-Corrected Polynomial Surface, Parity-Jet Algebra, and Part~II CRLB}\label{subsec:part2}
+
+To prove the curvature-tightened second-order Bhattacharyya CRLB for globally unbiased estimators without dominated differentiation under the integral sign (matching \code{Proof.lean} lines~9780--11668), we construct a two-parameter polynomial surface $S(s, t) \in \calM_r$ whose mixed acceleration $\partial_s \partial_t S(0, 0)$ is \emph{purely normal} (equal to $\II_{T_0}(V, W)$) and analyze its finite-difference likelihood combinations via $\mathbb{Z}/2 \times \mathbb{Z}/2$ parity jets.
+
+For any two-variable function $f : \R \times \R \to \R$ and $h \in \R$, define the four $\mathbb{Z}/2 \times \mathbb{Z}/2$ parity averages
+\begin{align*}
+  p_{00}(f, h) &:= \tfrac{1}{4}\bigl(f(h, h) + f(h, -h) + f(-h, h) + f(-h, -h)\bigr), \\
+  p_{10}(f, h) &:= \tfrac{1}{4}\bigl(f(h, h) + f(h, -h) - f(-h, h) - f(-h, -h)\bigr), \\
+  p_{01}(f, h) &:= \tfrac{1}{4}\bigl(f(h, h) - f(h, -h) + f(-h, h) - f(-h, -h)\bigr), \\
+  p_{11}(f, h) &:= \tfrac{1}{4}\bigl(f(h, h) - f(h, -h) - f(-h, h) + f(-h, -h)\bigr).
+\end{align*}
+Say that $f$ \emph{has parity jet} $(c_0, c_{10}, c_{01}, c_{11})$ if there exists $M \ge 0$ such that for all $|h| \le 1$,
+\[
+  |p_{00}(f, h) - c_0| \le M h^2,\quad
+  |p_{10}(f, h) - h c_{10}| \le M |h|^3,\quad
+  |p_{01}(f, h) - h c_{01}| \le M |h|^3,\quad
+  |p_{11}(f, h) - h^2 c_{11}| \le M h^4.
+\]
+Parity jets form a commutative algebra under pointwise addition and multiplication (with the $\mathbb{Z}/2 \times \mathbb{Z}/2$ convolution product $(c_0, c_{10}, c_{01}, c_{11}) \star (c_0', c_{10}', c_{01}', c_{11}') = (c_0 c_0',\, c_0 c_{10}' + c_{10} c_0',\, c_0 c_{01}' + c_{01} c_0',\, c_0 c_{11}' + c_{11} c_0' + c_{10} c_{01}' + c_{01} c_{10}')$).
+
+\begin{lemma}[Tangentially-corrected polynomial surface and parity-jet Gram limits; \code{corrPolySurface\_\allowbreak mem\_\allowbreak tuckerManifold}, \code{corrPolySurface\_\allowbreak hasParityJet}, \code{bhattacharyya\_\allowbreak varA\_\allowbreak limit}, \code{bhattacharyya\_\allowbreak covAD\_\allowbreak limit}, \code{bhattacharyya\_\allowbreak varD\_\allowbreak limit}]\label{lem:parity-jet}
+Let $T_0 = C \times_1 U_1 \cdots \times_m U_m \in \calM_r$ and let $Z, V, W \in \sfT_{T_0}\calM_r$ have unique gauges $(\breve C, \breve U_j)$, $(\dot C, \dot U_j)$, and $(\tilde C, \tilde U_j)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item For each $j \in [m]$, there exists a matrix $\ddot U_j \in \R^{d_j \times r_j}$ with $U_j^\top \ddot U_j = 0$ such that
+  \[
+    \ddot U_j C_{(j)} = \bigl(\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)}\bigr) Q_j
+    = \bigl(\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)}\bigr) - \bigl(\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)}\bigr) Q_j^\perp.
+  \]
+  \item The tangentially-corrected polynomial surface
+  \begin{equation}\label{eq:corr-surface}
+    S(s, t) := (C + s\dot C + t\tilde C) \times_{j=1}^m (U_j + s\dot U_j + t\tilde U_j - st\,\ddot U_j)
+  \end{equation}
+  lies in $\calM_r$ on the open box $|s|, |t| < \delta_S := \smin(T_0)/(\|\dot C\|_F + \|\tilde C\|_F + 1)$, and every coordinate $(s, t) \mapsto S(s, t)_\omega$ has exact parity jet $\bigl((T_0)_\omega,\, V_\omega,\, W_\omega,\, \II_{T_0}(V, W)_\omega\bigr)$.
+  \item For $h > 0$, define the mean-zero $L^2(\Prob_{T_0})$ weighted likelihood ratios (writing $\eta := \gamma_Z$)
+  \begin{equation}\label{eq:Ah-Dh}
+    A_h := \frac{L_{\eta(h)} - L_{\eta(-h)}}{2h},
+    \qquad
+    D_h := \frac{L_{S(h, h)} - L_{S(h, -h)} - L_{S(-h, h)} + L_{S(-h, -h)}}{4h^2}.
+  \end{equation}
+  Then as $h \to 0^+$, writing $(V \odot W)_\omega := V_\omega W_\omega$,
+  \begin{align}
+    \Var_{T_0}(A_h) &\longrightarrow \frac{n}{\sigma^2 d^*}\,\|Z\|_F^2, \label{eq:varA-lim} \\
+    \Cov_{T_0}(A_h, D_h) &\longrightarrow 0, \label{eq:covAD-lim} \\
+    \Var_{T_0}(D_h) &\longrightarrow \frac{n}{\sigma^2 d^*}\|\II_{T_0}(V, W)\|_F^2 + \frac{2n}{\sigma^4 d^*}\|V \odot W\|_F^2 + \frac{n(n - 1)}{\sigma^4 (d^*)^2}\bigl(\|V\|_F^2\|W\|_F^2 + \langle V, W \rangle^2\bigr). \label{eq:varD-lim}
+  \end{align}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Since $U_j^\top \dot U_j = U_j^\top \tilde U_j = 0$, every row of $M_j := (\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)}) Q_j$ lies in $\row(C_{(j)})$ and satisfies $U_j^\top M_j = 0$; hence $M_j = \ddot U_j C_{(j)}$ for the unique matrix $\ddot U_j := M_j C_{(j)}^\top (C_{(j)} C_{(j)}^\top)^{-1}$ satisfying $U_j^\top \ddot U_j = 0$.
+
+(2) On $|s|, |t| < \delta_S$, $\|s\dot C + t\tilde C\|_F < \smin(T_0)$ and $U_j^\top (s\dot U_j + t\tilde U_j - st\,\ddot U_j) = 0$, so the exact perturbation argument of Lemma~\ref{lem:tucker-geom}(3) yields $S(s, t) \in \calM_r$. Each factor in~\eqref{eq:corr-surface} is affine-bilinear in $(s, t)$ (hence has exact parity jet with $M = 0$). Applying the parity-jet product rule across the $(m+1)$-fold multilinear expansion yields the parity jet $\bigl((T_0)_\omega, V_\omega, W_\omega, (\partial_s \partial_t S(0,0))_\omega\bigr)$, where subtracting $st\,\ddot U_j$ cancels precisely the tangential part of $\sum_j (\tilde U_j \dot C_{(j)} + \dot U_j \tilde C_{(j)})$ and leaves $\partial_s \partial_t S(0, 0) = \sum_j H_j(V, W) + \sum_{j < \ell} E_{j, \ell}(V, W) = \II_{T_0}(V, W)$.
+
+(3) Write $\Delta(\epsilon_1, \epsilon_2; h) := S(\epsilon_1 h, \epsilon_2 h) - T_0$ for $\epsilon_1, \epsilon_2 \in \{\pm 1\}$ and $\Delta_\eta(\epsilon; h) := \eta(\epsilon h) - T_0$. By Lemma~\ref{lem:gram-kernel}, $\Var_{T_0}(A_h)$, $\Cov_{T_0}(A_h, D_h)$, and $\Var_{T_0}(D_h)$ are exact finite signed averages of the Gram kernel
+\[
+  K(T_a, T_b) := \left(\frac{1}{d^*}\sum_{\omega \in \Omega} \exp\!\left(\frac{(T_a - T_0)_\omega (T_b - T_0)_\omega}{\sigma^2}\right)\right)^n.
+\]
+Using the second-order Taylor remainder $|(1 + u)^n - (1 + nu + \frac{n(n-1)}{2}u^2)| \le C_n |u|^3$ (for $|u| \le 1$) and $|\exp(x) - (1 + x + \frac{1}{2}x^2)| \le |x|^3$ (for $|x| \le 1$) together with $\Delta(\epsilon_1, \epsilon_2; h) = O(h)$ and $\Delta_\eta(\epsilon; h) = O(h)$, every term of order $\ge 3$ in $x$ or $u$ contributes $O(h^5)$ to the $D_h$--$D_h$ Gram sum (hence $O(h) \to 0$ after dividing by $h^4$), $O(h^4)$ to the $A_h$--$D_h$ sum (hence $O(h) \to 0$ after dividing by $h^3$), and $O(h^3)$ to the $A_h$--$A_h$ sum (hence $O(h) \to 0$ after dividing by $h^2$). Retaining only the degree-$1$ and degree-$2$ polynomial terms in $K$:
+\begin{itemize}[leftmargin=1.5em]
+  \item For $\Var_{T_0}(A_h)$: the linear term $n \cdot \frac{1}{d^*}\sum_\omega \frac{1}{\sigma^2} p_{10}(\Delta_{\eta, \omega}, h)^2 / h^2 \to \frac{n}{\sigma^2 d^*}\|Z\|_F^2$, while quadratic terms are $O(h^2)$.
+  \item For $\Cov_{T_0}(A_h, D_h)$: the linear term yields $\frac{n}{\sigma^2 d^*}\langle p_{10}(\Delta_\eta, h)/h,\, p_{11}(\Delta, h)/h^2 \rangle \to \frac{n}{\sigma^2 d^*}\langle Z, \II_{T_0}(V, W) \rangle = 0$ because $\II_{T_0}(V, W) \in \sfN_{T_0}\calM_r \perp Z$; every quadratic term in $\Delta_\eta(\epsilon; h) \Delta(\epsilon_1, \epsilon_2; h)$ is even in $\epsilon$ and therefore annihilated by the odd sum $\sum_{\epsilon = \pm 1} \epsilon$, up to $O(h)$ remainder!
+  \item For $\Var_{T_0}(D_h)$: by the parity reconstruction $\Delta_\omega(\epsilon_1, \epsilon_2; h) = p_{00} + \epsilon_1 p_{10} + \epsilon_2 p_{01} + \epsilon_1\epsilon_2 p_{11}$ and orthogonality of characters on $\{\pm 1\}^2$, summing $\epsilon_1 \epsilon_2 \epsilon_1' \epsilon_2' / (16 h^4)$ against:
+  \begin{enumerate}[label=(\alph*)]
+    \item $n \cdot \frac{1}{\sigma^2 d^*}\sum_\omega \Delta_\omega \Delta_\omega'$ extracts $\frac{n}{\sigma^2 d^*}\sum_\omega (p_{11}(\Delta_\omega, h)/h^2)^2 \to \frac{n}{\sigma^2 d^*}\|\II_{T_0}(V, W)\|_F^2$;
+    \item $n \cdot \frac{1}{2\sigma^4 d^*}\sum_\omega (\Delta_\omega \Delta_\omega')^2$ extracts $\frac{n}{2\sigma^4 d^*}\sum_\omega \bigl(2 (p_{10} p_{01}/h^2)\bigr)^2 \to \frac{2n}{\sigma^4 d^*}\|V \odot W\|_F^2$;
+    \item $\frac{n(n-1)}{2}\Bigl(\frac{1}{\sigma^2 d^*}\sum_\omega \Delta_\omega \Delta_\omega'\Bigr)^2$ extracts $\frac{n(n-1)}{\sigma^4 (d^*)^2}\bigl(\|V\|_F^2\|W\|_F^2 + \langle V, W \rangle^2\bigr)$ (since $\langle \Delta, \Delta' \rangle$ has $\epsilon_1 \epsilon_1'$ coefficient $\|V\|_F^2 h^2$, $\epsilon_2 \epsilon_2'$ coefficient $\|W\|_F^2 h^2$, and $\epsilon_1 \epsilon_2'$, $\epsilon_2 \epsilon_1'$ coefficients $\langle V, W \rangle h^2$).
+  \end{enumerate}
+\end{itemize}
+Summing (a)--(c) establishes~\eqref{eq:varD-lim}.
+\end{proof}
+
+\begin{theorem}[Part~II: Explicit nonasymptotic curvature-tightened 2nd-order Bhattacharyya CRLB]\label{thm:part2}
+Let $m \ge 2$, $1 \le r_j \le d_j$ for all $j \in [m]$, $T_0 \in \calM_r$, $I \in \calT$, $n \ge 1$, and $\sigma > 0$. For every globally unbiased scalar estimator $\widehat g_I \in L^2(\Prob_{T_0})$ on $\calM_r$ and every pair of tangent vectors $V, W \in \sfT_{T_0}\calM_r$,
+\begin{equation}\label{eq:part2-crlb}
+  \Var_{T_0}(\widehat g_I)
+  \ge \frac{\sigma^2 d^*}{n}\,\|\calP_{T_0}(I)\|_F^2
+  + \frac{\langle \II_{T_0}(V, W), I \rangle^2}{
+      \frac{n}{\sigma^2 d^*}\|\II_{T_0}(V, W)\|_F^2
+      + \frac{2n}{\sigma^4 d^*}\|V \odot W\|_F^2
+      + \frac{n(n - 1)}{\sigma^4 (d^*)^2}\bigl(\|V\|_F^2\|W\|_F^2 + \langle V, W \rangle^2\bigr)
+    },
+\end{equation}
+with the convention $0/0 = 0$ when the denominator vanishes (in which case $\II_{T_0}(V, W) = 0$).
+\end{theorem}
+\begin{proof}
+Set $Z := \calP_{T_0}(I)$ and let $D_{\mathrm{den}} \ge 0$ denote the denominator in~\eqref{eq:part2-crlb}. If $D_{\mathrm{den}} = 0$, nonnegativity of the three summands forces $\frac{n}{\sigma^2 d^*}\|\II_{T_0}(V, W)\|_F^2 = 0$, hence $\II_{T_0}(V, W) = 0$, so the second term is $0$ and~\eqref{eq:part2-crlb} reduces to Theorem~\ref{thm:part1}(1) (as global unbiasedness implies local unbiasedness).
+
+Assume $D_{\mathrm{den}} > 0$, and let $B_{\mathrm{rhs}} := \frac{\sigma^2 d^*}{n}\|Z\|_F^2 + \frac{\langle \II_{T_0}(V, W), I \rangle^2}{D_{\mathrm{den}}} \ge 0$. If $B_{\mathrm{rhs}} = 0$, the bound is trivial; assume $B_{\mathrm{rhs}} > 0$. Let $\eta = \gamma_Z$, $S(s, t)$, $A_h$, and $D_h$ be as in Lemma~\ref{lem:parity-jet}. For sufficiently small $h > 0$, all evaluation points $\eta(\pm h)$ and $S(\pm h, \pm h)$ lie in $\calM_r$. By global unbiasedness and Lemma~\ref{lem:gram-kernel},
+\begin{align*}
+  \Cov_{T_0}(\widehat g_I, A_h) &= \Bigl\langle \frac{\eta(h) - \eta(-h)}{2h},\, I \Bigr\rangle \xrightarrow{\;h \to 0^+\;} \langle Z, I \rangle = \|Z\|_F^2, \\
+  \Cov_{T_0}(\widehat g_I, D_h) &= \Bigl\langle \frac{p_{11}(S, h)}{h^2},\, I \Bigr\rangle \xrightarrow{\;h \to 0^+\;} \langle \II_{T_0}(V, W), I \rangle.
+\end{align*}
+Set $\alpha := \frac{\sigma^2 d^*}{n}$ and $\beta := \frac{\langle \II_{T_0}(V, W), I \rangle}{D_{\mathrm{den}}}$, and form the combined $L^2(\Prob_{T_0})$ test variable $W_h := \alpha A_h + \beta D_h$. By Lemma~\ref{lem:parity-jet}(3), as $h \to 0^+$,
+\[
+  \Cov_{T_0}(\widehat g_I, W_h) \longrightarrow \alpha \|Z\|_F^2 + \beta \langle \II_{T_0}(V, W), I \rangle = B_{\mathrm{rhs}},
+\]
+\[
+  \Var_{T_0}(W_h) = \alpha^2 \Var_{T_0}(A_h) + 2\alpha\beta \Cov_{T_0}(A_h, D_h) + \beta^2 \Var_{T_0}(D_h) \longrightarrow \alpha^2 \frac{n}{\sigma^2 d^*}\|Z\|_F^2 + 0 + \beta^2 D_{\mathrm{den}} = B_{\mathrm{rhs}}.
+\]
+Applying Cauchy--Schwarz $\Cov_{T_0}(\widehat g_I, W_h)^2 \le \Var_{T_0}(\widehat g_I)\,\Var_{T_0}(W_h)$ for every $h > 0$ and letting $h \to 0^+$ yields $B_{\mathrm{rhs}}^2 \le \Var_{T_0}(\widehat g_I)\,B_{\mathrm{rhs}}$. Dividing by $B_{\mathrm{rhs}} > 0$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Strict curvature tightening on purely normal general-rank $\calH_{\{1\}}$ queries; \code{strict\_\allowbreak curvature\_\allowbreak tightening\_\allowbreak witness}]\label{prop:strict-tightening}
+For every sample size $n \ge 1$ and noise level $\sigma > 0$, on $\calM_{(2, 2, 2)} \subset \R^{3 \times 3 \times 3}$ ($d^* = 27$) at $T_0 = e_{000} + e_{111}$ and the purely normal general-rank query $I = e_{201} \in \calH_{\{1\}}$, we have $\calP_{T_0}(I) = 0$ (so the first-order bound~\eqref{eq:part1-crlb} vanishes identically and $\widehat g_I^{\loc} \equiv 0$ has zero variance), whereas every globally unbiased estimator $\widehat g_I \in L^2(\Prob_{T_0})$ satisfies
+\[
+  \Var_{T_0}(\widehat g_I)
+  \ge c(n, \sigma)
+  := \left(\frac{n}{27\sigma^2} + \frac{n}{27\sigma^4} + \frac{2n(n - 1)}{729\sigma^4}\right)^{-1} > 0.
+\]
+\end{proposition}
+\begin{proof}
+Let $V \in \sfT_{T_0}\calM_{(2,2,2)}$ be the unit tangent vector of Proposition~\ref{prop:breakdown-witnesses}(1), so $I = \II_{T_0}(V, V) = e_{201} \in \sfN_{T_0}\calM_{(2,2,2)}$ ($\calP_{T_0}(I) = 0$, $\|I\|_F^2 = 1$) and $V = \frac{1}{\sqrt 2}(e_{001} + e_{200})$ ($\|V \odot V\|_F^2 = \frac{1}{2}$). Evaluating Theorem~\ref{thm:part2} at $(V, V)$ directly yields $\Var_{T_0}(\widehat g_I) \ge c(n, \sigma) > 0$.
+\end{proof}
+
+We conclude Section~\ref{sec:scalar-crlb} by recording four analytical extensions and sharpness properties of Part~II (outside \code{Proof.lean}): the explicit second-order Bhattacharyya score $B_{V, W}$ and full-matrix projection bound, exact $n = 1$ attainment, asymptotic $n \to \infty$ constant-$1$ sharpness, and the third-order recovery of normal queries in $\calE_S$ ($|S| \ge 3$).
+
+\begin{proposition}[Full-matrix Bhattacharyya bound, sharpness, and higher-order blind spots; analytical companion]\label{prop:part2-analytic}
+Fix $m \ge 2$, feasible $r$, $T_0 \in \calM_r$, $I \in \calT$, $n \ge 1$, and $\sigma > 0$, and write $\xi_t := Y_t - (T_0)_{\omega_t}$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \emph{Explicit 2nd-order Bhattacharyya score and full-matrix CRLB:} For $A \in \calT$ and $V, W \in \sfT_{T_0}\calM_r$, define $S_A := \frac{1}{\sigma^2}\sum_{t=1}^n \xi_t A_{\omega_t}$ and $B_{V, W} := S_{\II_{T_0}(V, W)} + S_V S_W - \frac{1}{\sigma^2}\sum_{t=1}^n V_{\omega_t} W_{\omega_t}$. Then $B_{V, W} \in L^2(\Prob_{T_0})$ has $\E_{T_0}[B_{V, W}] = 0$, is orthogonal to all first-order tangent scores $\{S_Z : Z \in \sfT_{T_0}\calM_r\}$, and has covariance
+  \begin{align*}
+    \Cov_{T_0}(B_{V_1, W_1}, B_{V_2, W_2})
+    &= \frac{n}{\sigma^2 d^*}\langle \II_{T_0}(V_1, W_1), \II_{T_0}(V_2, W_2) \rangle
+     + \frac{2n}{\sigma^4 d^*}\langle V_1 \odot W_1, V_2 \odot W_2 \rangle \\
+    &\quad + \frac{n(n - 1)}{\sigma^4 (d^*)^2}\bigl(\langle V_1, V_2 \rangle \langle W_1, W_2 \rangle + \langle V_1, W_2 \rangle \langle W_1, V_2 \rangle\bigr).
+  \end{align*}
+  Let $\{e_1, \dots, e_p\}$ be a basis of $\sfT_{T_0}\calM_r$, index $\calI := \{(a, b) : 1 \le a \le b \le p\}$, and define $G_{(a,b),(a',b')} := \Cov_{T_0}(B_{e_a, e_b}, B_{e_{a'}, e_{b'}})$ and $h_{(a,b)} := \langle \II_{T_0}(e_a, e_b), I \rangle$. Then $h \in \col(G)$ unconditionally, and every globally (or second-order locally) unbiased estimator $\widehat g_I \in L^2(\Prob_{T_0})$ satisfies
+  \begin{equation}\label{eq:full-matrix-bhatt}
+    \Var_{T_0}(\widehat g_I) \ge \frac{\sigma^2 d^*}{n}\|\calP_{T_0}(I)\|_F^2 + h^\top G^+ h
+    \ge \frac{\sigma^2 d^*}{n}\|\calP_{T_0}(I)\|_F^2 + \sup_{V, W \in \sfT_{T_0}\calM_r} \frac{\langle \II_{T_0}(V, W), I \rangle^2}{\Var_{T_0}(B_{V, W})}.
+  \end{equation}
+  \item \emph{Exact $n = 1$ attainment:} Whenever $\calP_{T_0}(I) = 0$, $I \odot T_0 = 0$, and $I = \II_{T_0}(V, W)$ for some $V, W \in \sfT_{T_0}\calM_r$ with disjoint entry supports ($V \odot W = 0$)---for instance $T_0 = e_{000} + e_{111}$, $I = e_{201}$, $V = e_{001} \in \calE_\emptyset$, $W = e_{200} \in \sfT_{T_0}^{(1)}$---the $n = 1$ bound~\eqref{eq:part2-crlb} equals $\sigma^2 d^* \|I\|_F^2$ and is attained with exact equality by the globally unbiased Horvitz--Thompson estimator $\widehat g_I^{\HT} := d^* I_{\omega_1} Y_1$.
+  \item \emph{Asymptotic $n \to \infty$ constant-$1$ sharpness:} On $2 \times 2$ rank-$1$ matrices ($d^* = 4$) at $T_0 = \lambda e_{00}$ ($\lambda > 0$) and $I = e_{11}$, taking $V = \lambda e_{10}$, $W = \lambda e_{01}$ gives $\II_{T_0}(V, W) = \lambda e_{11}$, $V \odot W = 0$, and the bound $\bigl(\frac{n}{4\sigma^2} + \frac{n(n-1)\lambda^2}{16\sigma^4}\bigr)^{-1} \sim \frac{16\sigma^4}{\lambda^2 n(n-1)}$. The second-order locally unbiased U-statistic $\widehat g_{\mathrm{loc2}} := \frac{16}{\lambda n(n-1)}\sum_{1 \le t < u \le n}(\Ind_{\omega_t = 01, \omega_u = 10} + \Ind_{\omega_t = 10, \omega_u = 01}) Y_t Y_u$ attains exact variance $\frac{16\sigma^4}{\lambda^2 n(n-1)}$ (asymptotic ratio~$1$ as $n \to \infty$, and exact ratio~$1$ as $\sigma \to 0^+$ for every $n \ge 2$).
+  \item \emph{Second-order blind spot on $\calE_S$ ($|S| \ge 3$):} Because $\im(\II_{T_0}) \subseteq \bigoplus_{j=1}^m \calH_{\{j\}} \oplus \bigoplus_{j < \ell} \calE_{\{j, \ell\}}$, any query $I \in \calE_S$ with $|S| \ge 3$ (e.g., $I = e_{222}$ on $\calM_{(2,2,2)} \subset \R^{3^3}$ at $T_0 = \lambda(e_{000} + e_{111})$) yields zero in both~\eqref{eq:part1-crlb} and~\eqref{eq:full-matrix-bhatt}, while differentiating the $3$-parameter surface $C \times_1 (U_1 + s_1 e_2 e_0^\top) \times_2 (U_2 + s_2 e_2 e_0^\top) \times_3 (U_3 + s_3 e_2 e_0^\top)$ yields a $3$rd-order score recovering $\sigma^2 d^*$ at $n = 1$ and $\Theta(\sigma^6 (d^*)^3 / (n^3 \lambda^4))$ as $n \to \infty$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Decompose $B_{V, W} = X_1 + X_2 + X_3$ with $X_1 = S_{\II_{T_0}(V, W)}$, $X_2 = \frac{1}{\sigma^4}\sum_t (\xi_t^2 - \sigma^2) V_{\omega_t} W_{\omega_t}$, and $X_3 = \frac{1}{\sigma^4}\sum_{t < u} \xi_t \xi_u (V_{\omega_t} W_{\omega_u} + V_{\omega_u} W_{\omega_t})$. Conditional on $\mathbf{\omega}$, $X_1$ and $S_Z$ are odd in $\mathbf{\xi}$ while $X_2, X_3$ are even; moreover $\E[(\xi_t^2 - \sigma^2)\xi_a \xi_b] = 0$ for all $t$ and $a < b$, and $\Cov(S_Z, X_1) = \frac{n}{\sigma^2 d^*}\langle Z, \II_{T_0}(V, W) \rangle = 0$. Computing the three orthogonal blocks (using $\Var(\xi_1^2) = 2\sigma^4$) yields the covariance formula. Direct expansion shows $\E_{T_0}[(D_h - B_{V, W})^2] \to 0$ as $h \to 0^+$, so $\Cov_{T_0}(\widehat g_I, B_{V, W}) = \langle \II_{T_0}(V, W), I \rangle$. If $c \in \ker(G)$, then $0 = \Var_{T_0}(\sum_\alpha c_\alpha X_{1, \alpha}) = \frac{n}{\sigma^2 d^*}\|\sum_\alpha c_\alpha \II_{T_0}(e_{a_\alpha}, e_{b_\alpha})\|_F^2$, forcing $c^\top h = 0$; hence $h \in \col(G)$ and orthogonal projection in $L^2_0(\Prob_{T_0})$ onto $\spn\{S_Z\} \oplus^\perp \spn\{B_\alpha\}$ gives~\eqref{eq:full-matrix-bhatt}.
+
+(2)--(4) At $n = 1$ with $I = \II_{T_0}(V, W)$, $V \odot W = 0$, and $I \odot T_0 = 0$, $\Var_{T_0}(B_{V, W}) = \|I\|_F^2/(\sigma^2 d^*)$ and $\Var_{T_0}(\widehat g_I^{\HT}) = (d^*)^2 \frac{1}{d^*}\sigma^2 \|I\|_F^2 = \sigma^2 d^* \|I\|_F^2$. For (3), $\E_T[\widehat g_{\mathrm{loc2}}] = T_{01} T_{10}/\lambda$, whereas on $\calM_{(1,1)}$ near $T_0$, $T_{11} = T_{01}T_{10}/T_{00} = T_{01}T_{10}/\lambda + O(\|T - T_0\|^3)$; at $T_0 = \lambda e_{00}$, the $\binom{n}{2}$ summands are mean-zero and pairwise uncorrelated with variance $\sigma^4/8$, giving $\Var_{T_0}(\widehat g_{\mathrm{loc2}}) = \frac{16\sigma^4}{\lambda^2 n(n-1)}$. For (4), the mixed third derivative $\partial_{s_1}\partial_{s_2}\partial_{s_3}|_0$ equals $\lambda e_{222}$ and the corresponding 3rd-order Hermite score $L_{123}$ has $\Cov_{T_0}(\widehat g_I, L_{123}) = \lambda$ and exact variance $\frac{n\lambda^2}{\sigma^2 d^*} + \frac{3n(n-1)\lambda^4}{\sigma^4 (d^*)^2} + \frac{n(n-1)(n-2)\lambda^6}{\sigma^6 (d^*)^3}$.
+\end{proof}
+
+\section{Analytical Companion: General-Rank Intrinsic Riemannian CRLBs for Manifold-Valued Estimators}\label{sec:manifold-crlb}
+
+\emph{Scope note.} This section provides analytical companion results for \emph{manifold-valued intrinsically unbiased estimators} $\widehat T \in \calM_r$ (Regime~(C) in Table~\ref{tab:regimes}), replacing the rank-one curvature input of Ma and Xia~\cite[Theorem~1 and Appendix~B.8]{MaXia2026} by our universal curvature bounds (Theorem~\ref{thm:curv-envelope} and Proposition~\ref{prop:complex-curv}) for arbitrary multilinear rank $r$. Ma and Xia's Theorem~1, whose estimator class differs from the classes used here, is not re-derived at general rank. Theorem~\ref{thm:rauch-crlb} assumes only first-order local intrinsic unbiasedness at $T_0$, and its estimator class is non-empty for every feasible $r$ under an explicit sample-size condition (Remark~\ref{rem:rauch-scope} and Proposition~\ref{prop:fo-nonempty}); Theorem~\ref{thm:smith-boumal} assumes first-order local intrinsic unbiasedness at $T_0$ in every direction together with a small-error regime as $n \to \infty$; this class is non-empty as well (Corollary~\ref{cor:sb-nonempty}), and items~(1)--(2) of Theorem~\ref{thm:smith-boumal} additionally assume isotropic efficiency. Because Mathlib~4.27.0 lacks Riemannian exponential/logarithm maps and Jacobi fields, Theorems~\ref{thm:rauch-crlb} and~\ref{thm:smith-boumal}, Lemmas~\ref{lem:smooth-log}--\ref{lem:jacobi-A} and~\ref{lem:jacobi-expansion}, Proposition~\ref{prop:fo-nonempty} and Corollary~\ref{cor:sb-nonempty} are proved analytically here and are outside the scope of \code{Proof.lean}.
+
+Equip $\calM_r$ with the induced Frobenius Riemannian metric. At $T_0 \in \calM_r$, let $\inj_{\calM_r}(T_0) > 0$ be the injectivity radius and $B_\rho(T_0) := \{q \in \calM_r : d_{\calM_r}(T_0, q) < \rho\}$ the open geodesic ball of radius $\rho$. Recall that $\widehat T : (\Omega \times \R)^n \to \calM_r$ is \emph{intrinsically unbiased}~\cite{Smith2005,Boumal2013} in a neighborhood $U \ni T_0$ if $\E_T[\Log_T(\widehat T)] = 0$ for all $T \in U$. Since $\calM_r$ is not complete, $\inj_{\calM_r}(T_0)$ is understood as the supremum of the radii $\rho'$ such that $\Exp_{T_0}$ is defined on $\{v \in \sfT_{T_0}\calM_r : \|v\|_F < \rho'\}$ and maps this ball diffeomorphically onto its image. For $\rho' < \inj_{\calM_r}(T_0)$ the image is $B_{\rho'}(T_0)$ (geodesic balls of radius below the injectivity radius are metric balls of the same radius, a consequence of the Gauss lemma that does not need completeness), $\Log_{T_0}$ denotes the inverse map, and $\overline{B_{\rho'}(T_0)} = \Exp_{T_0}(\{\|v\|_F \le \rho'\})$ is compact. As in Proposition~\ref{prop:part2-analytic}(1), write $\xi_t := Y_t - (T_0)_{\omega_t}$ and $S_A := \frac{1}{\sigma^2}\sum_{t=1}^n \xi_t A_{\omega_t}$ for $A \in \calT$; then $\E_{T_0}[S_A S_B] = \frac{n}{\sigma^2 d^*}\langle A, B \rangle$.
+
+Fix $0 < \rho_0 < \inj_{\calM_r}(T_0)$ and a measurable $\widehat T : (\Omega \times \R)^n \to \overline{B_{\rho_0}(T_0)}$. For a unit vector $V \in \sfT_{T_0}\calM_r$ let $\alpha_V$ be the geodesic with $\alpha_V(0) = T_0$ and $\dot\alpha_V(0) = V$; its velocity $\dot\alpha_V(s)$ is the parallel transport of $V$ along $\alpha_V$. By Lemma~\ref{lem:smooth-log} below, $\Log_{\alpha_V(s)}$ is defined and smooth on a neighbourhood of $\overline{B_{\rho_0}(T_0)}$ for $|s|$ small, and by Lemma~\ref{lem:dom-diff} the function
+\begin{equation}\label{eq:fo-G}
+  G_V(s) := \E_{\alpha_V(s)}\bigl[\langle \Log_{\alpha_V(s)}(\widehat T), \dot\alpha_V(s) \rangle\bigr]
+\end{equation}
+is differentiable near $s = 0$. We call $\widehat T$ \emph{first-order locally intrinsically unbiased at $T_0$ in the direction $V$} if
+\begin{equation}\label{eq:fo-unbiased}
+  \text{(a)}\quad \E_{T_0}\bigl[\Log_{T_0}(\widehat T)\bigr] = 0
+  \qquad\text{and}\qquad
+  \text{(b)}\quad G_V'(0) = 0.
+\end{equation}
+If $\widehat T$ is intrinsically unbiased in a neighbourhood $U \ni T_0$, then $G_V \equiv 0$ near $s = 0$, so~\eqref{eq:fo-unbiased} holds for every unit $V$.
+
+\begin{theorem}[Nonasymptotic Index-Form / Rauch general-rank intrinsic CRLB; zero $O(\|\delta\|^3)$ remainder]\label{thm:rauch-crlb}
+Fix $m \ge 2$, feasible $r$, $T_0 \in \calM_r$, $I \in \calT$, $n \ge 1$, and $\sigma > 0$. Suppose $0 < \rho < \inj_{\calM_r}(T_0)$ and $\rho \le \frac{1}{2}\smin(T_0)$, and let $\widehat T : (\Omega \times \R)^n \to \overline{B_{\rho_0}(T_0)}$ ($\rho_0 < \rho$) be a measurable manifold-valued estimator. If $\calP_{T_0}(I) \neq 0$, assume that $\widehat T$ is first-order locally intrinsically unbiased at $T_0$ in the direction $V_I := \calP_{T_0}(I)/\|\calP_{T_0}(I)\|_F$ in the sense of~\eqref{eq:fo-unbiased} (only~(b) is used in the proof; (a) makes the left-hand side of~\eqref{eq:rauch-crlb} the variance of $\langle \Log_{T_0}(\widehat T), I \rangle$). Set $\delta := \Log_{T_0}(\widehat T) \in \sfT_{T_0}\calM_r$ and $\kappa_\rho := \sqrt{\frac{2m}{m+1}}\frac{1}{\smin(T_0) - \rho}$ (extending $\theta\cot\theta$ continuously by $1$ at $\theta = 0$). Then $\kappa_\rho \rho < \frac{\pi}{2}$ and
+\begin{equation}\label{eq:rauch-crlb}
+\begin{aligned}
+  \E_{T_0}\!\bigl[\langle \Log_{T_0}(\widehat T), I \rangle^2\bigr]
+  &\ge \frac{\sigma^2 d^*}{n}\|\calP_{T_0}(I)\|_F^2\,\Bigl(\E_{T_0}\!\bigl[\kappa_\rho \|\delta\|_F \cot(\kappa_\rho \|\delta\|_F)\bigr]\Bigr)_+^2 \\
+  &\ge \frac{\sigma^2 d^*}{n}\|\calP_{T_0}(I)\|_F^2\left(1 - \frac{8m}{\pi^2(m+1)}\frac{\E_{T_0}[\|\delta\|_F^2]}{(\smin(T_0) - \rho)^2}\right)_+^2.
+\end{aligned}
+\end{equation}
+In the rank-one case $r = (1, \dots, 1)$ where $K \le 0$ everywhere (Theorem~\ref{thm:rank1}), one may take $\kappa_\rho = 0$, recovering the exact zero-discount bound $\E_{T_0}[\langle \Log_{T_0}(\widehat T), I \rangle^2] \ge \frac{\sigma^2 d^*}{n}\|\calP_{T_0}(I)\|_F^2$.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: Uniform upper curvature bound on $B_\rho(T_0)$.} Every $T' \in B_\rho(T_0)$ satisfies $\|T' - T_0\|_F \le d_{\calM_r}(T', T_0) < \rho$. For each $j \in [m]$, setting $W_0 := \col(\mat_j(T_0))$ ($\dim W_0 = r_j$), the Courant--Fischer min-max characterization of the $r_j$-th singular value of the rank-$r_j$ matrix $\mat_j(T')$ yields
+\begin{align*}
+  \sigma_{r_j}(\mat_j(T'))
+  &= \max_{\dim W = r_j} \min_{\substack{v \in W \\ \|v\|_2 = 1}} \|\mat_j(T')^\top v\|_2 \\
+  &\ge \min_{\substack{v \in W_0 \\ \|v\|_2 = 1}} \bigl(\|\mat_j(T_0)^\top v\|_2 - \|(\mat_j(T') - \mat_j(T_0))^\top v\|_2\bigr)
+  \ge \smin(T_0) - \rho > 0.
+\end{align*}
+Hence $\smin(T') \ge \smin(T_0) - \rho$ on $B_\rho(T_0)$. By Proposition~\ref{prop:complex-curv}(1), $K_{T'}(\sigma) \le \kappa_\rho^2$ everywhere on $B_\rho(T_0)$. Moreover, $\rho \le \frac{1}{2}\smin(T_0)$ implies $\kappa_\rho \rho \le \sqrt{2m/(m+1)} < \sqrt{2} < \pi/2$.
+
+\emph{Step 2: Geodesic differentiation and Index-Form identity.} Assume $\calP_{T_0}(I) \neq 0$ (otherwise~\eqref{eq:rauch-crlb} is trivial), and set $V := V_I$ ($\|V\|_F = 1$) and $\alpha := \alpha_V$. For $q \in \overline{B_{\rho_0}(T_0)}$ let $\gamma_q(t) := \Exp_{T_0}(t\Log_{T_0}(q))$, $t \in [0, 1]$, be the minimizing geodesic from $T_0$ to $q$; it has length $L := \|\Log_{T_0}(q)\|_F \le \rho_0 < \rho$ and lies in $B_\rho(T_0)$. Let $J_q$ be the Jacobi field along $\gamma_q$ with $J_q(0) = V$ and $J_q(1) = 0$, i.e.\ $J_q''(t) + R(J_q(t), \dot\gamma_q(t))\dot\gamma_q(t) = 0$ (it exists and is unique because $\gamma_q(1)$ is not conjugate to $\gamma_q(0)$, $\Exp_{T_0}$ being a diffeomorphism on the $\rho$-ball). By Lemma~\ref{lem:dom-diff} below (with $W := V$, so that $W(s) = \dot\alpha(s)$), whose proof contains the dominated differentiation under the integral sign and the identification of $\frac{d}{ds}\langle \Log_{\alpha(s)}(q), \dot\alpha(s) \rangle|_{s=0}$ with $\langle J_q'(0), V \rangle$,
+\[
+  G_V'(0) = \E_{T_0}\!\bigl[\langle \Log_{T_0}(\widehat T), V \rangle S_V\bigr] + \E_{T_0}\!\bigl[\langle J_{\widehat T}'(0), V \rangle\bigr].
+\]
+Hypothesis~(b) of~\eqref{eq:fo-unbiased} therefore gives
+\begin{equation}\label{eq:step2-identity}
+  \E_{T_0}\!\bigl[\langle \delta, V \rangle S_V\bigr]
+  = \E_{T_0}\!\bigl[\langle -J_{\widehat T}'(0), V \rangle\bigr].
+\end{equation}
+Integrating by parts on $[0, 1]$ gives the Index-Form identity (in Lee sign convention~\eqref{eq:lee-sign}):
+\[
+  \langle -J_q'(0), V \rangle
+  = \int_0^1 \Bigl(\|J_q'(t)\|_F^2 - \bigl\langle R(J_q(t), \dot\gamma_q(t))\dot\gamma_q(t),\, J_q(t) \bigr\rangle\Bigr)\,dt.
+\]
+
+\emph{Step 3: Pointwise Sturm--Liouville / Rauch bound and Cauchy--Schwarz.} If $q = T_0$ ($L = 0$), then $J_q(t) = (1 - t)V$ and $\langle -J_q'(0), V \rangle = 1$, which is the bound below at $\theta = 0$; assume $L > 0$ from now on. Decompose $V = V_\parallel + V_\perp$ relative to $\dot\gamma_q(0)$, inducing the orthogonal Jacobi splitting $J_q(t) = (1 - t)V_\parallel + J_\perp(t)$. Expanding $J_\perp(t) = \sum_{a=1}^{p-1} f_a(t) E_a(t)$ in a parallel orthonormal frame orthogonal to $\dot\gamma_q$ ($f_a(0) = v_a$, $f_a(1) = 0$) and applying $\langle R(J_\perp, \dot\gamma_q)\dot\gamma_q, J_\perp \rangle \le \kappa_\rho^2 L^2 \|J_\perp(t)\|_F^2$ along $\gamma_q(t) \in B_\rho(T_0)$ gives
+\[
+  \langle -J_q'(0), V \rangle \ge \|V_\parallel\|_F^2 + \sum_{a=1}^{p-1} \int_0^1 \bigl(f_a'(t)^2 - \kappa_\rho^2 L^2 f_a(t)^2\bigr)\,dt.
+\]
+For $\theta := \kappa_\rho L \in (0, \pi/2)$, set $\phi(t) := \sin(\theta(1 - t)) / \sin\theta > 0$ on $[0, 1)$, so $\phi'' + \theta^2 \phi = 0$. For any smooth $f$ with $f(1) = 0$,
+\[
+  \int_0^1 \bigl(f'(t)^2 - \theta^2 f(t)^2\bigr)\,dt
+  = \int_0^1 \left(f'(t) - \frac{\phi'(t)}{\phi(t)} f(t)\right)^2 dt + \left[\frac{\phi'(t)}{\phi(t)} f(t)^2\right]_0^1
+  \ge -\frac{\phi'(0)}{\phi(0)} f(0)^2 = \theta\cot(\theta)\, f(0)^2
+\]
+(the boundary term at $t = 1$ vanishes: apply the identity on $[0, 1 - \tau]$ and let $\tau \downarrow 0$, using $f(t)^2 = O((1 - t)^2)$, since $f(1) = 0$, and $\phi'(t)/\phi(t) = O(1/(1 - t))$; at $\theta = 0$, the integral is $\ge f(0)^2$). Since $\theta\cot\theta \le 1$ on $[0, \pi/2)$, we obtain $\langle -J_q'(0), V \rangle \ge \theta\cot\theta\,(\|V_\parallel\|_F^2 + \|V_\perp\|_F^2) = \kappa_\rho L \cot(\kappa_\rho L)$. By the Mittag-Leffler series $\frac{1 - \theta\cot\theta}{\theta^2} = 2\sum_{k=1}^\infty \frac{1}{k^2\pi^2 - \theta^2}$, the ratio increases strictly on $(0, \pi/2]$ to $4/\pi^2$, giving $\theta\cot\theta \ge 1 - \frac{4}{\pi^2}\theta^2$ on $[0, \pi/2]$. Taking expectations in~\eqref{eq:step2-identity} with $q = \widehat T$ and applying Cauchy--Schwarz $\E_{T_0}[\langle \delta, V \rangle^2]\,\E_{T_0}[S_V^2] \ge (\E_{T_0}[\langle \delta, V \rangle S_V])_+^2$ with $\E_{T_0}[S_V^2] = \frac{n}{\sigma^2 d^*}$ and $\langle \delta, I \rangle = \|\calP_{T_0}(I)\|_F\langle \delta, V \rangle$ establishes~\eqref{eq:rauch-crlb}.
+\end{proof}
+
+\begin{remark}[Scope of Theorems~\ref{thm:rauch-crlb} and~\ref{thm:smith-boumal}]\label{rem:rauch-scope}
+Theorem~\ref{thm:rauch-crlb} assumes only the first-order conditions~\eqref{eq:fo-unbiased}, which is all its proof uses. Exact intrinsic unbiasedness on a neighbourhood $U$ of $T_0$ implies~\eqref{eq:fo-unbiased} in every direction, but for estimators with values in the compact geodesic ball $\overline{B_{\rho_0}(T_0)}$ this stronger class is empty whenever $\calM_r$ is open in $\calT$, i.e.\ when $r = d$ (a feasible case, e.g.\ $d = r = (2, 2, 2)$). Indeed, let $r = d$. The singular-value estimate in Step~1 of the proof (with $W_0 = \R^{d_j}$) shows that every $T' \in \calT$ with $\|T' - T_0\|_F < \smin(T_0)$ has $\rank_j(T') = d_j$ for all $j$, so $\calM_r$ contains this Euclidean ball. On it the induced metric is flat and geodesics are straight segments, so $B_\rho(T_0)$ is the Euclidean ball of radius $\rho$ and $\Log_T(q) = q - T$ for $T$ near $T_0$ and $q \in \overline{B_{\rho_0}(T_0)}$. Intrinsic unbiasedness on $U$ therefore reads $\E_T[\widehat T] = T$ for all $T$ in a nonempty open subset of $\calT$. However, the map $T \mapsto \E_T[\widehat T]$, defined through~\eqref{eq:obs-model} for every $T \in \calT$, is real-analytic on $\calT$ (for each $\mathbf{\omega}$ it is a Gaussian convolution of the bounded function $\widehat T(\mathbf{\omega}, \cdot)$) and is bounded in norm by $\|T_0\|_F + \rho_0$. By the identity theorem for real-analytic functions on the connected space $\calT$, it would equal $T$ for every $T \in \calT$, which contradicts boundedness. For $r \neq d$ we do not know whether that stronger class is non-empty. The class of Theorem~\ref{thm:rauch-crlb} is not empty: by Proposition~\ref{prop:fo-nonempty}, for every feasible $r$ (including $r = d$) it contains an estimator $\Exp_{T_0}(\widehat\delta)$ in which $\widehat\delta$ is a clipped tangent score multiplied by the inverse of an explicit moment matrix and by a matrix $M_\star$ obtained from Brouwer's fixed-point theorem ($M_\star = \Id$ if $r = d$), as soon as the explicit condition~\eqref{eq:nonempty-cond} holds. Some condition of this kind is necessary: if $\widehat T$ is first-order locally intrinsically unbiased at $T_0$ in a direction $V$, then $\E_{T_0}[\langle \delta, V \rangle^2] \le \rho_0^2$, while Theorem~\ref{thm:rauch-crlb} with $I := V$ and the monotonicity of $\theta\cot\theta$ on $[0, \frac{\pi}{2})$ give $\E_{T_0}[\langle \delta, V \rangle^2] \ge \frac{\sigma^2 d^*}{n}(\kappa_\rho\rho_0\cot(\kappa_\rho\rho_0))^2$; so no such estimator exists when $\rho_0^2 < \frac{\sigma^2 d^*}{n}(\kappa_\rho\rho_0\cot(\kappa_\rho\rho_0))^2$. Theorem~\ref{thm:smith-boumal} assumes~\eqref{eq:fo-unbiased} in every direction, again for estimators with values in $\overline{B_{\rho_0}(T_0)}$, along a sequence $n \to \infty$ in the small-error regime $\E_{T_0}[\|\delta\|_F^3] = o(\E_{T_0}[\|\delta\|_F^2])$; by Corollary~\ref{cor:sb-nonempty}, the estimators of Proposition~\ref{prop:fo-nonempty} form such a sequence. Exact intrinsic unbiasedness on a neighbourhood of $T_0$ is not assumed there either; for such ball-valued estimators it is impossible when $r = d$, by the argument above.
+\end{remark}
+
+\begin{theorem}[Corrected general-rank Smith--Boumal expansion and minimality corollary]\label{thm:smith-boumal}
+Fix $m \ge 2$, feasible $r$, $T_0 \in \calM_r$, $\sigma > 0$, and $\rho$, $\rho_0$ as in Theorem~\ref{thm:rauch-crlb}, and let $(\widehat T_n)_{n \ge n_0}$ be a sequence of measurable manifold-valued estimators $\widehat T_n : (\Omega \times \R)^n \to \overline{B_{\rho_0}(T_0)}$, each first-order locally intrinsically unbiased at $T_0$ in every direction, i.e.\ satisfying~\eqref{eq:fo-unbiased} for every unit $V \in \sfT_{T_0}\calM_r$. Write $\widehat T := \widehat T_n$ and $\delta := \Log_{T_0}(\widehat T)$, and assume the Smith~\cite{Smith2005} / Boumal~\cite[Theorem~2]{Boumal2013} small-error regime $\E_{T_0}[\|\delta\|_F^3] = o(\E_{T_0}[\|\delta\|_F^2])$ as $n \to \infty$ (by Corollary~\ref{cor:sb-nonempty}, the estimators of Proposition~\ref{prop:fo-nonempty} form such a sequence). Then, for every $n \ge n_0$, the intrinsic covariance operator $C := \E_{T_0}[\delta \otimes \delta]$ on $\sfT_{T_0}\calM_r$ satisfies
+\begin{equation}\label{eq:smith-boumal-mat}
+  C \succeq F^{-1} - \frac{1}{3}\bigl(R_m F^{-1} + F^{-1} R_m\bigr) + O\!\left(\frac{\sigma^2 d^*}{n}\,\E_{T_0}[\|\delta\|_F^3]\right),
+\end{equation}
+where $F = \frac{n}{\sigma^2 d^*}\Id_{\sfT_{T_0}\calM_r}$ is the isotropic Fisher operator and $\langle R_m u, v \rangle := \E_{T_0}[\langle R_{T_0}(u, \delta)\delta, v \rangle]$ is self-adjoint with rigorous operator-norm bound (from Proposition~\ref{prop:complex-curv}(3))
+\begin{equation}\label{eq:Rm-bound}
+  \|R_m\|_\op \le \frac{2m}{(m + 1)\,\smin(T_0)^2}\,\E_{T_0}[\|\delta\|_F^2]
+  < \frac{2\,\E_{T_0}[\|\delta\|_F^2]}{\smin(T_0)^2},
+\end{equation}
+yielding
+\begin{equation}\label{eq:smith-boumal-scalar}
+  C \succeq \frac{\sigma^2 d^*}{n}\left(1 - \frac{4m}{3(m + 1)}\frac{\E_{T_0}[\|\delta\|_F^2]}{\smin(T_0)^2} - O\bigl(\E_{T_0}[\|\delta\|_F^3]\bigr)\right)\Id_{\sfT_{T_0}\calM_r}.
+\end{equation}
+In~\eqref{eq:smith-boumal-mat} and~\eqref{eq:smith-boumal-scalar}, $O(x)$ denotes a self-adjoint operator, respectively a real number, of norm at most $2C_A x$, where $C_A < \infty$ is the constant of Lemma~\ref{lem:jacobi-expansion}, which depends on $T_0$, $\rho$ and $\rho_0$ but not on $n$ or $\widehat T$. In the small-error regime these remainders are therefore $o\bigl(\frac{\sigma^2 d^*}{n}\E_{T_0}[\|\delta\|_F^2]\bigr)$ and $o(\E_{T_0}[\|\delta\|_F^2])$, i.e.\ of lower order than the bound~\eqref{eq:Rm-bound} on the curvature terms. Furthermore, if in addition the sequence is asymptotically efficient with isotropic covariance $\E_{T_0}[\delta \otimes \delta] = \frac{\sigma^2 d^*}{n}(\Id + o(1))$ (an additional hypothesis; we do not show that the class contains such a sequence):
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item By universal minimality (Theorem~\ref{thm:second-fund-form}(2)), the leading $O(1/n)$ extrinsic ambient curvature bias vanishes identically: $\frac{1}{2}\E_{T_0}[\II_{T_0}(\delta, \delta)] = \frac{\sigma^2 d^*}{2n} H_{T_0} + o(n^{-1}) = o(n^{-1})$.
+  \item Under this hypothesis, $R_m = \frac{\sigma^2 d^*}{n}\Ric_{T_0} + o(n^{-1})$, whose leading term is $\preceq 0$ because $\Ric_{T_0} \preceq 0$ (Theorem~\ref{thm:second-fund-form}(3)), so the second-order curvature correction $-\frac{1}{3}(R_m F^{-1} + F^{-1} R_m) = -\frac{2}{3}\bigl(\frac{\sigma^2 d^*}{n}\bigr)^2 \Ric_{T_0} + o(n^{-2})$ has leading term $\succeq 0$: at order $n^{-2}$ it does not decrease the intrinsic covariance lower bound.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Fix $n \ge n_0$ and an orthonormal basis $e_1, \dots, e_p$ of $\sfT_{T_0}\calM_r$ ($p := \dim\calM_r$), and identify $\sfT_{T_0}\calM_r$ with $\R^p$. Let $\mathbf{S} := (S_{e_1}, \dots, S_{e_p})^\top$, so that $S_V = \mathbf{S}^\top V$ and $\E_{T_0}[\mathbf{S}\mathbf{S}^\top] = \frac{n}{\sigma^2 d^*}I_p = F$ (setup of this section), and let $M := \E_{T_0}[\delta \otimes S] := \E_{T_0}[\delta\,\mathbf{S}^\top]$, which is finite because $\|\delta\|_F \le \rho_0$; thus $\langle MV, W \rangle = \E_{T_0}[\langle \delta, W \rangle S_V]$. Let $A(q)$ be as in Lemma~\ref{lem:jacobi-A}; as $A$ is continuous and bounded on $\overline{B_{\rho_0}(T_0)}$ and each $A(q)$ is self-adjoint, $\E_{T_0}[A(\widehat T)]$ is a well-defined self-adjoint operator.
+
+\emph{First-order identity.} For a unit vector $V$, Lemma~\ref{lem:dom-diff} with $W := V$ (so that $W(s) = \dot\alpha_V(s)$ and $G = G_V$) gives, as in Step~2 of the proof of Theorem~\ref{thm:rauch-crlb}, $G_V'(0) = \langle MV, V \rangle - \langle \E_{T_0}[A(\widehat T)]V, V \rangle$. By~(b) of~\eqref{eq:fo-unbiased} in every direction and homogeneity, $\langle MV, V \rangle = \langle \E_{T_0}[A(\widehat T)]V, V \rangle$ for all $V$, i.e.\ $\frac{1}{2}(M + M^\top) = \E_{T_0}[A(\widehat T)]$. (If the derivative condition holds for all pairs $V, W$, as for the estimators of Proposition~\ref{prop:fo-nonempty}, then $M = \E_{T_0}[A(\widehat T)]$.)
+
+\emph{Schur complement.} $0 \preceq \E_{T_0}[(\delta - MF^{-1}\mathbf{S})(\delta - MF^{-1}\mathbf{S})^\top] = C - MF^{-1}M^\top$; no centring is needed. Since $(M - I_p)(M - I_p)^\top \succeq 0$, i.e.\ $MM^\top \succeq M + M^\top - I_p$, and $F^{-1} = \frac{\sigma^2 d^*}{n}I_p$,
+\[
+  C \succeq \frac{\sigma^2 d^*}{n}MM^\top \succeq \frac{\sigma^2 d^*}{n}\bigl(2\,\E_{T_0}[A(\widehat T)] - \Id\bigr).
+\]
+
+\emph{Jacobi expansion.} By Lemma~\ref{lem:jacobi-expansion} (the expansion $-J_q'(0) = V - \frac{1}{3} R_{T_0}(V, \delta)\delta + O(\|\delta\|_F^3\|V\|_F)$ of~\cite[Prop.~1]{Boumal2013}, here with a remainder constant that is uniform over $\overline{B_{\rho_0}(T_0)}$), $A(\widehat T) = \Id - \frac{1}{3}J_\delta + \mathcal{D}(\widehat T)$ with $J_\delta = R_{T_0}(\cdot, \delta)\delta$ as in Proposition~\ref{prop:complex-curv}(3) and $\|\mathcal{D}(\widehat T)\|_\op \le C_A\|\delta\|_F^3$. Since $\E_{T_0}[J_\delta] = R_m$, $\E_{T_0}[A(\widehat T)] = \Id - \frac{1}{3}R_m + \overline{\mathcal{D}}$ with $\overline{\mathcal{D}}$ self-adjoint and $\|\overline{\mathcal{D}}\|_\op \le C_A\E_{T_0}[\|\delta\|_F^3]$. Hence
+\[
+  C \succeq \frac{\sigma^2 d^*}{n}\Bigl(\Id - \frac{2}{3}R_m\Bigr) + \frac{2\sigma^2 d^*}{n}\overline{\mathcal{D}}
+  = F^{-1} - \frac{1}{3}\bigl(R_m F^{-1} + F^{-1} R_m\bigr) + \frac{2\sigma^2 d^*}{n}\overline{\mathcal{D}},
+\]
+which is~\eqref{eq:smith-boumal-mat} with the stated remainder. (The dropped term $\frac{\sigma^2 d^*}{n}(M - I_p)(M - I_p)^\top$ is positive semidefinite; for symmetric $M$ it equals $\frac{\sigma^2 d^*}{n}(\frac{1}{3}R_m - \overline{\mathcal{D}})^2$.)
+
+\emph{Curvature bound.} By Proposition~\ref{prop:complex-curv}(3), $|\langle R_m u, u \rangle| \le \E_{T_0}[|\langle J_\delta(u), u \rangle|] \le \frac{2m}{(m+1)\smin(T_0)^2}\E_{T_0}[\|\delta\|_F^2]$ for every unit $u \in \sfT_{T_0}\calM_r$, establishing~\eqref{eq:Rm-bound} (the strict inequality there uses $\E_{T_0}[\|\delta\|_F^2] > 0$, which holds because $\delta = 0$ a.s.\ would give $M = 0$ and $\E_{T_0}[A(\widehat T)] = \Id$, contradicting $\frac{1}{2}(M + M^\top) = \E_{T_0}[A(\widehat T)]$); with $R_m \preceq \|R_m\|_\op\Id$ and $\frac{2}{3}\cdot\frac{2m}{m+1} = \frac{4m}{3(m+1)}$, \eqref{eq:smith-boumal-mat} gives~\eqref{eq:smith-boumal-scalar}. As $C_A$ does not depend on $n$, the remainders are of the stated lower order in the small-error regime. (Note that~\eqref{eq:Rm-bound} also corrects an algebraic inequality in~\cite[App.~B.8]{MaXia2026}, which wrote $|\langle R(x,y)z, \delta \rangle| \le |K_{\max}|\cdot|\langle \langle y, z \rangle x - \langle x, z \rangle y, \delta \rangle|$; that inequality can fail for orthonormal $x = \delta$, $y \perp z$, whereas the self-adjoint Jacobi-operator bound~\eqref{eq:jacobi-op-bound} is exact.) Finally, under $\E_{T_0}[\delta \otimes \delta] = \frac{\sigma^2 d^*}{n}(\Id + o(1))$, expanding in the orthonormal basis $\{e_a\}_{a=1}^p$ gives $\E_{T_0}[\II_{T_0}(\delta, \delta)] = \frac{\sigma^2 d^*}{n}\sum_a \II_{T_0}(e_a, e_a) + o(n^{-1}) = \frac{\sigma^2 d^*}{n} H_{T_0} + o(n^{-1}) = o(n^{-1})$ and $\langle R_m u, v \rangle = \frac{\sigma^2 d^*}{n}\sum_a \langle R_{T_0}(u, e_a)e_a, v \rangle + o(n^{-1}) = \frac{\sigma^2 d^*}{n}\Ric_{T_0}(u, v) + o(n^{-1})$, where $\Ric_{T_0} \preceq 0$; multiplying by $-\frac{2}{3}\frac{\sigma^2 d^*}{n}$ gives the expansion of the correction term in item~(2).
+\end{proof}
+
+\subsection*{Auxiliary results for Theorems~\ref{thm:rauch-crlb} and~\ref{thm:smith-boumal}: smooth logarithm, dominated differentiation, Jacobi operator, and non-emptiness}
+
+\begin{lemma}[Smooth logarithm near the closed ball]\label{lem:smooth-log}
+Let $0 < \rho_0 < \rho' < \inj_{\calM_r}(T_0)$. There is an open neighbourhood $N$ of $T_0$ in $\calM_r$ such that, for every $T' \in N$, $\Exp_{T'}$ is defined on $\{v \in \sfT_{T'}\calM_r : \|v\|_F < \rho'\}$ and maps it diffeomorphically onto $B_{\rho'}(T') \supseteq \overline{B_{\rho_0}(T_0)}$. The map $(T', q) \mapsto \Log_{T'}(q) \in \calT$, the inverse of $\Exp_{T'}$ on this ball, is smooth on the open set $\{(T', q) : T' \in N,\ q \in B_{\rho'}(T')\} \supseteq N \times \overline{B_{\rho_0}(T_0)}$.
+\end{lemma}
+\begin{proof}
+Choose $\rho'' \in (\rho', \inj_{\calM_r}(T_0))$. The map $E(T', v) := (T', \Exp_{T'}(v))$ is smooth on the open domain of $\Exp$ in $\sfT\calM_r$, which contains the compact set $C := \{(T_0, v) : \|v\|_F \le \rho''\}$. At each point of $C$ the differential of $E$ is block-triangular with invertible diagonal blocks $\Id$ and $d(\Exp_{T_0})_v$, and $E$ is injective on $C$. A local diffeomorphism that is injective on a compact set $C$ is injective on a neighbourhood of $C$ (otherwise there are $x_k \neq y_k$ with $E(x_k) = E(y_k)$ and, after passing to subsequences, $x_k \to x \in C$ and $y_k \to y \in C$; then $E(x) = E(y)$ forces $x = y$, contradicting injectivity of $E$ near $x$). Hence $E$ maps an open set $\mathcal{W} \supseteq C$ diffeomorphically onto an open subset of $\calM_r \times \calM_r$. Using a local orthonormal frame of $\sfT\calM_r$ near $T_0$ and the tube lemma, there is an open $N \ni T_0$ with $\{(T', v) : T' \in N,\ \|v\|_F \le \rho'\} \subseteq \mathcal{W}$; shrinking $N$, also $d_{\calM_r}(T', T_0) < \rho' - \rho_0$ for $T' \in N$. For $T' \in N$, $\Exp_{T'}$ is therefore an injective local diffeomorphism on the open $\rho'$-ball of $\sfT_{T'}\calM_r$, hence a diffeomorphism onto its image, which is $B_{\rho'}(T')$ by the Gauss lemma; and $\overline{B_{\rho_0}(T_0)} \subseteq B_{\rho'}(T')$ by the triangle inequality. Finally, $\Log_{T'}(q)$ is the second component of $(E|_{\mathcal{W}})^{-1}(T', q)$, hence smooth in $(T', q)$.
+\end{proof}
+
+\begin{lemma}[Dominated differentiation]\label{lem:dom-diff}
+Let $0 < \rho_0 < \inj_{\calM_r}(T_0)$, let $\widehat T : (\Omega \times \R)^n \to \overline{B_{\rho_0}(T_0)}$ be measurable, let $V, W \in \sfT_{T_0}\calM_r$ with $\|V\|_F = 1$, let $\alpha := \alpha_V$, and let $W(s)$ be the parallel transport of $W$ along $\alpha$. For $q \in \overline{B_{\rho_0}(T_0)}$ let $\gamma_q(t) := \Exp_{T_0}(t\Log_{T_0}(q))$ ($t \in [0, 1]$) and let $J_q$ be the Jacobi field along $\gamma_q$ with $J_q(0) = V$ and $J_q(1) = 0$. There is $\varepsilon > 0$ such that
+\[
+  G(s) := \E_{\alpha(s)}\bigl[\langle \Log_{\alpha(s)}(\widehat T), W(s) \rangle\bigr]
+\]
+is well defined and differentiable on $(-\varepsilon, \varepsilon)$, and
+\begin{equation}\label{eq:dom-diff}
+  G'(0) = \E_{T_0}\bigl[\langle \Log_{T_0}(\widehat T), W \rangle\, S_V\bigr] + \E_{T_0}\bigl[\langle J_{\widehat T}'(0), W \rangle\bigr].
+\end{equation}
+More precisely, with $h(s, q) := \langle \Log_{\alpha(s)}(q), W(s) \rangle$ and the finite constants $H_0 := \max |h|$ and $H_1 := \max |\partial_s h|$ over $[-\varepsilon, \varepsilon] \times \overline{B_{\rho_0}(T_0)}$, the integrand $f(s) := h(s, \widehat T)\,L_{\alpha(s)}$ of $G(s) = \E_{T_0}[f(s)]$ satisfies, for $|s| \le \varepsilon$,
+\begin{equation}\label{eq:dom-bound}
+\begin{aligned}
+  |\partial_s f(s)| &\le D := \Bigl(H_1 + \frac{H_0}{\sigma^2}\sum_{t=1}^n (|\xi_t| + \varepsilon)\Bigr)\exp\Bigl(\frac{\varepsilon}{\sigma^2}\sum_{t=1}^n |\xi_t|\Bigr), \\
+  \E_{T_0}[D] &\le \bigl(2e^{\varepsilon^2/(2\sigma^2)}\bigr)^n\Bigl(H_1 + \frac{nH_0}{\sigma^2}\Bigl(2\varepsilon + \frac{\sigma}{\sqrt{2\pi}}\Bigr)\Bigr).
+\end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $\rho' \in (\rho_0, \inj_{\calM_r}(T_0))$ and $N$ as in Lemma~\ref{lem:smooth-log}, and choose $\varepsilon > 0$ such that $\alpha$ and $W(\cdot)$ are defined on $(-2\varepsilon, 2\varepsilon)$ and $\alpha(s) \in N$ there. By Lemma~\ref{lem:smooth-log}, $h$ is smooth on the open set $\{(s, q) : |s| < 2\varepsilon,\ q \in B_{\rho'}(\alpha(s))\}$, which contains the compact set $[-\varepsilon, \varepsilon] \times \overline{B_{\rho_0}(T_0)}$; so $H_0, H_1 < \infty$, and $h(s, \widehat T)$ is measurable. Since $L_{\alpha(s)} = d\Prob_{\alpha(s)}/d\Prob_{T_0}$ and $h$ is bounded, $G(s) = \E_{T_0}[f(s)]$.
+
+\emph{Domination.} Write $\Delta(s) := \alpha(s) - T_0$. Since $\alpha$ has unit speed, $\|\Delta(s)\|_F \le |s|$ and $\|\dot\alpha(s)\|_F = 1$, so $|\Delta(s)_\omega| \le \varepsilon$ and $|\dot\alpha(s)_\omega| \le 1$ for $|s| \le \varepsilon$ and all $\omega \in \Omega$. By~\eqref{eq:lik-ratio}, $L_{\alpha(s)} \le \exp(\frac{\varepsilon}{\sigma^2}\sum_t |\xi_t|)$ and
+\[
+  \partial_s L_{\alpha(s)} = L_{\alpha(s)} \cdot \frac{1}{\sigma^2}\sum_{t=1}^n \bigl(\xi_t - \Delta(s)_{\omega_t}\bigr)\dot\alpha(s)_{\omega_t},
+\]
+whose second factor is bounded by $\sigma^{-2}\sum_t (|\xi_t| + \varepsilon)$. Hence $|\partial_s f(s)| = |\partial_s h(s, \widehat T)\, L_{\alpha(s)} + h(s, \widehat T)\,\partial_s L_{\alpha(s)}| \le D$. Under $\Prob_{T_0}$ the $\xi_t$ are i.i.d.\ $\calN(0, \sigma^2)$ and independent of the $\omega_t$. With $a := \varepsilon/\sigma^2$ and $\Phi$, $\varphi$ the standard normal distribution function and density, $\E[e^{a|\xi_1|}] = 2e^{a^2\sigma^2/2}\Phi(a\sigma) \le 2e^{\varepsilon^2/(2\sigma^2)}$ and $\E[|\xi_1| e^{a|\xi_1|}] = 2e^{a^2\sigma^2/2}(a\sigma^2\Phi(a\sigma) + \sigma\varphi(a\sigma)) \le 2e^{\varepsilon^2/(2\sigma^2)}(\varepsilon + \sigma/\sqrt{2\pi})$. Independence across $t$ gives the bound on $\E_{T_0}[D]$ in~\eqref{eq:dom-bound}.
+
+\emph{Differentiation.} For each data point, $s \mapsto f(s)$ is $C^1$ on $[-\varepsilon, \varepsilon]$, so by the mean value theorem its difference quotients are bounded by $D \in L^1(\Prob_{T_0})$; dominated convergence shows that $G$ is differentiable on $(-\varepsilon, \varepsilon)$ with $G'(s) = \E_{T_0}[\partial_s f(s)]$. At $s = 0$, $L_{T_0} = 1$ and $\partial_s L_{\alpha(s)}|_{s=0} = S_V$, so $G'(0) = \E_{T_0}[\partial_s h(0, \widehat T)] + \E_{T_0}[h(0, \widehat T)\, S_V]$ with $h(0, \widehat T) = \langle \Log_{T_0}(\widehat T), W \rangle$.
+
+\emph{The geometric derivative.} Fix $q \in \overline{B_{\rho_0}(T_0)}$ and set $\Gamma(s, t) := \Exp_{\alpha(s)}(t\Log_{\alpha(s)}(q))$ for $|s| < 2\varepsilon$ and $t \in [0, 1]$. By Lemma~\ref{lem:smooth-log}, $\Gamma$ is smooth; each $\Gamma(s, \cdot)$ is a geodesic, $\Gamma(0, \cdot) = \gamma_q$, $\Gamma(s, 0) = \alpha(s)$ and $\Gamma(s, 1) = q$. Hence $\partial_s\Gamma(0, \cdot)$ is a Jacobi field along $\gamma_q$ with value $V$ at $t = 0$ and $0$ at $t = 1$, i.e.\ it equals $J_q$ (unique because $\gamma_q(1)$ is not conjugate to $\gamma_q(0)$). On tangent fields along a curve in $\calM_r$ the induced covariant derivative is the tangential projection of the ambient derivative. Since $\Log_{\alpha(s)}(q) = \partial_t\Gamma(s, 0)$ and $W(s)$ are tangent at $\alpha(s)$ and $W$ is parallel, $\partial_s h(s, q) = \langle \frac{D}{ds}\partial_t\Gamma(s, 0), W(s) \rangle$, and the symmetry lemma $\frac{D}{ds}\partial_t\Gamma = \frac{D}{dt}\partial_s\Gamma$ of the torsion-free Levi-Civita connection gives $\partial_s h(0, q) = \langle J_q'(0), W \rangle$. This proves~\eqref{eq:dom-diff}.
+\end{proof}
+
+\begin{lemma}[The Jacobi operator $A(q)$]\label{lem:jacobi-A}
+Let $\rho$, $\rho_0$, $\kappa_\rho$ be as in Theorem~\ref{thm:rauch-crlb}. For $q \in \overline{B_{\rho_0}(T_0)}$ define the linear map $A(q) : \sfT_{T_0}\calM_r \to \sfT_{T_0}\calM_r$ by $A(q)V := -J_{q,V}'(0)$, where $J_{q,V}$ is the Jacobi field along $\gamma_q$ with $J_{q,V}(0) = V$ and $J_{q,V}(1) = 0$, and set $\theta(q) := \kappa_\rho\|\Log_{T_0}(q)\|_F < \frac{\pi}{2}$. Then $A(T_0) = \Id$, $q \mapsto A(q)$ is continuous, $A(q)$ is self-adjoint, and
+\begin{equation}\label{eq:A-bounds}
+  \theta(q)\cot\theta(q)\,\|V\|_F^2 \le \langle A(q)V, V \rangle \le \Bigl(1 + \frac{\theta(q)^2}{3}\Bigr)\|V\|_F^2,
+  \qquad
+  \|A(q) - \Id\|_\op \le \frac{4\theta(q)^2}{\pi^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $q = T_0$, $\gamma_q$ is constant, the Jacobi equation reduces to $J'' = 0$, and $J_{q,V}(t) = (1 - t)V$, so $A(T_0) = \Id$. By the last paragraph of the proof of Lemma~\ref{lem:dom-diff}, applied with all $W \in \sfT_{T_0}\calM_r$, $A(q)V = -\calP_{T_0}\bigl(\frac{d}{ds}\Log_{\alpha_V(s)}(q)|_{s=0}\bigr)$, which is $-\calP_{T_0}$ applied to the differential of $T' \mapsto \Log_{T'}(q)$ at $T' = T_0$ in the direction $V$; this is continuous in $q$ by Lemma~\ref{lem:smooth-log}.
+
+Now let $q \neq T_0$, $\gamma := \gamma_q$, $L := \|\Log_{T_0}(q)\|_F \in (0, \rho_0]$, $\theta := \kappa_\rho L$, $p := \dim\calM_r$, and fix a parallel orthonormal frame $E_1, \dots, E_p$ along $\gamma$. Writing a vector field along $\gamma$ as $\sum_a y_a E_a$, the Jacobi equation reads $y'' + \mathcal{R}(t)y = 0$ with $\mathcal{R}_{ab}(t) := \langle R(E_b, \dot\gamma)\dot\gamma, E_a \rangle$, a symmetric matrix by the pair symmetry of $R$. Since $\gamma \subseteq B_\rho(T_0)$, Step~1 of the proof of Theorem~\ref{thm:rauch-crlb} and Proposition~\ref{prop:complex-curv}(1) give $|K| \le \kappa_\rho^2$ along $\gamma$. As $\langle R(X, \dot\gamma)\dot\gamma, X \rangle = K(X, \dot\gamma)(\|X\|_F^2 L^2 - \langle X, \dot\gamma \rangle^2)$ if $X$ and $\dot\gamma$ are linearly independent, and $= 0$ otherwise,
+\begin{equation}\label{eq:R-range}
+  -\theta^2|y|^2 \le y^\top \mathcal{R}(t)\, y \le \theta^2 |y|^2 \qquad (y \in \R^p,\ t \in [0, 1]).
+\end{equation}
+\emph{(i) No conjugate points.} If $y \not\equiv 0$ solves $y'' + \mathcal{R}y = 0$ on $[t_0, 1]$ with $y(t_0) = y(1) = 0$ ($0 \le t_0 < 1$), then integration by parts, \eqref{eq:R-range} and Wirtinger's inequality $\int_{t_0}^1 |y'|^2 \ge \frac{\pi^2}{(1 - t_0)^2}\int_{t_0}^1 |y|^2$ give $0 = \int_{t_0}^1 (|y'|^2 - y^\top\mathcal{R}y) \ge (\pi^2 - \theta^2)\int_{t_0}^1 |y|^2 > 0$, a contradiction.
+
+\emph{(ii) Riccati form.} Let $Y$ be the $p \times p$ solution of $Y'' + \mathcal{R}Y = 0$ with $Y(1) = 0$ and $Y'(1) = -I_p$. By~(i), $Y(t)$ is invertible for $t \in [0, 1)$ (if $Y(t_0)c = 0$ with $c \neq 0$, then $y := Yc \not\equiv 0$ since $y'(1) = -c$). Hence $J_{q,V} = Y Y(0)^{-1}v$ in the frame ($v$ the coordinate vector of $V$), and $A(q) = U(0)$ with $U := -Y'Y^{-1}$ on $[0, 1)$. The Wronskian $Y'^\top Y - Y^\top Y'$ is constant and vanishes at $t = 1$, so $U$ is symmetric; in particular $A(q)$ is self-adjoint. Moreover $U' = \mathcal{R} + U^2$, and $Y(t) = (1 - t)(I_p + O(1 - t))$ gives $U(t) = (1 - t)^{-1}(I_p + O(1 - t))$ as $t \to 1$. For every $C^1$ map $w : [0, 1] \to \R^p$ with $w(1) = 0$ one checks $|w'|^2 - w^\top\mathcal{R}w = |w' + Uw|^2 - (w^\top U w)'$ on $[0, 1)$; integrating over $[0, 1 - \epsilon]$ and letting $\epsilon \to 0$ (the boundary term $w^\top U w = O(1 - t)$ vanishes at $t = 1$) yields
+\begin{equation}\label{eq:index-lemma}
+  \int_0^1 \bigl(|w'|^2 - w^\top \mathcal{R} w\bigr)\,dt = w(0)^\top A(q)\,w(0) + \int_0^1 |w' + Uw|^2\,dt \ge w(0)^\top A(q)\,w(0).
+\end{equation}
+\emph{(iii) Bounds.} Taking $w(t) := (1 - t)v$ in~\eqref{eq:index-lemma} and using~\eqref{eq:R-range} gives $\langle A(q)V, V \rangle \le |v|^2\int_0^1 (1 + (1 - t)^2\theta^2)\,dt = (1 + \frac{\theta^2}{3})\|V\|_F^2$. The lower bound $\langle A(q)V, V \rangle = \langle -J_{q,V}'(0), V \rangle \ge \theta\cot\theta\,\|V\|_F^2$ is Step~3 of the proof of Theorem~\ref{thm:rauch-crlb} (stated there for unit $V$; the general case follows by homogeneity). Since $A(q)$ is self-adjoint, $\|A(q) - \Id\|_\op \le \max\{1 - \theta\cot\theta, \frac{\theta^2}{3}\} \le \frac{4\theta^2}{\pi^2}$, by the Mittag-Leffler bound of Step~3 and $\frac{1}{3} < \frac{4}{\pi^2}$.
+\end{proof}
+
+\begin{proposition}[Non-emptiness of the estimator class of Theorem~\ref{thm:rauch-crlb}]\label{prop:fo-nonempty}
+Let $m, r, T_0, n, \sigma, \rho, \rho_0, \kappa_\rho$ be as in Theorem~\ref{thm:rauch-crlb}, $p := \dim\calM_r$, $\lambda := \frac{n}{\sigma^2 d^*}$, and $\eta := \min\{\rho_0, \frac{\pi}{2\sqrt 2\,\kappa_\rho}\}$, or $\eta := \rho_0$ if $r = d$. Fix an orthonormal basis $e_1, \dots, e_p$ of $\sfT_{T_0}\calM_r$, identify $\sfT_{T_0}\calM_r$ with $\R^p$, and put
+\[
+  Z := \lambda^{-1/2}(S_{e_1}, \dots, S_{e_p}),
+  \qquad
+  R := \sqrt{2\Bigl(p^2 + 2p + \frac{3pd^*}{n}\Bigr)},
+  \qquad
+  \phi := Z\min\Bigl\{1, \frac{R}{\|Z\|_2}\Bigr\},
+  \qquad
+  \Lambda := \E_{T_0}[\phi Z^\top].
+\]
+If
+\begin{equation}\label{eq:nonempty-cond}
+  18\Bigl(p^2 + 2p + \frac{3pd^*}{n}\Bigr)\frac{\sigma^2 d^*}{n} \le \eta^2,
+\end{equation}
+then $\Lambda$ is symmetric with $\Lambda \succeq \frac{1}{2}I_p$, and there is a matrix $M_\star$ with $\|M_\star - I_p\|_\op \le \frac{1}{2}$ such that the measurable estimator
+\[
+  \widehat T := \Exp_{T_0}(\widehat\delta),
+  \qquad
+  \widehat\delta := \lambda^{-1/2} M_\star \Lambda^{-1}\phi,
+\]
+satisfies $\|\widehat\delta\|_F \le \eta$ (so $\widehat T \in \overline{B_\eta(T_0)} \subseteq \overline{B_{\rho_0}(T_0)}$ and $\Log_{T_0}(\widehat T) = \widehat\delta$), $\E_{T_0}[\Log_{T_0}(\widehat T)] = 0$, and, for all $V, W \in \sfT_{T_0}\calM_r$ with $\|V\|_F = 1$ and $W(s)$ the parallel transport of $W$ along $\alpha_V$,
+\[
+  \frac{d}{ds}\Big|_{s=0}\E_{\alpha_V(s)}\bigl[\langle \Log_{\alpha_V(s)}(\widehat T), W(s) \rangle\bigr] = 0.
+\]
+In particular, $\widehat T$ is first-order locally intrinsically unbiased at $T_0$ in every direction, and the estimator class of Theorem~\ref{thm:rauch-crlb} is non-empty for every feasible $r$ under~\eqref{eq:nonempty-cond}. If $r = d$, then $M_\star = I_p$ and $\widehat T = T_0 + \lambda^{-1/2}\Lambda^{-1}\phi$.
+\end{proposition}
+\begin{proof}
+\emph{Moments of $Z$.} Write $\lambda^{1/2}Z = \sum_{t=1}^n s_t$ with $s_t := \sigma^{-2}\xi_t(\langle e_{\omega_t}, e_a \rangle)_{a=1}^p$, where $e_\omega \in \calT$ is the standard basis tensor. Under $\Prob_{T_0}$ the $s_t$ are i.i.d.\ and mean-zero with $\E[s_1 s_1^\top] = \frac{1}{\sigma^2 d^*}I_p$ (because $\sum_\omega \langle e_\omega, e_a \rangle\langle e_\omega, e_b \rangle = \langle e_a, e_b \rangle$), so $\E_{T_0}[ZZ^\top] = I_p$. Moreover $\E\|s_1\|_2^4 = \frac{3}{\sigma^4 d^*}\sum_\omega \|\calP_{T_0}(e_\omega)\|_F^4 \le \frac{3p}{\sigma^4 d^*}$, since $\|\calP_{T_0}(e_\omega)\|_F \le 1$ and $\sum_\omega \|\calP_{T_0}(e_\omega)\|_F^2 = p$. Expanding $\|\sum_t s_t\|_2^4 = \sum_{t,u,v,w}\langle s_t, s_u \rangle\langle s_v, s_w \rangle$ and keeping the terms with paired indices,
+\[
+  \E_{T_0}\|Z\|_2^4 = \lambda^{-2}\Bigl(n\,\E\|s_1\|_2^4 + n(n-1)\frac{p^2 + 2p}{(\sigma^2 d^*)^2}\Bigr) \le \frac{3pd^*}{n} + p^2 + 2p = \frac{R^2}{2}.
+\]
+\emph{The matrix $\Lambda$.} The map $(\boldsymbol{\omega}, \boldsymbol{\xi}) \mapsto (\boldsymbol{\omega}, -\boldsymbol{\xi})$ preserves $\Prob_{T_0}$ and changes the sign of $Z$ and $\phi$, so $\E_{T_0}[\phi] = 0$. With $w := \min\{1, R/\|Z\|_2\} \in (0, 1]$, $\Lambda = \E[wZZ^\top]$ is symmetric, and $I_p - \Lambda = \E[(1 - w)ZZ^\top] \preceq \E[\|Z\|_2^2\Ind\{\|Z\|_2 > R\}]\,I_p \preceq R^{-2}\E\|Z\|_2^4\, I_p \preceq \frac{1}{2}I_p$. Hence $\Lambda \succeq \frac{1}{2}I_p$ and $\|\Lambda^{-1}\|_\op \le 2$.
+
+\emph{A family of estimators.} For $M \in \mathcal{K} := \{M \in \R^{p \times p} : \|M - I_p\|_\op \le \frac{1}{2}\}$ let $\widehat\delta_M := \lambda^{-1/2}M\Lambda^{-1}\phi$. Then $\|\widehat\delta_M\|_F \le \lambda^{-1/2}\cdot\frac{3}{2}\cdot 2 \cdot R = 3R\lambda^{-1/2} \le \eta$, because $9R^2/\lambda$ is the left-hand side of~\eqref{eq:nonempty-cond}. Thus $\widehat T_M := \Exp_{T_0}(\widehat\delta_M) \in \overline{B_\eta(T_0)}$, $\Log_{T_0}(\widehat T_M) = \widehat\delta_M$ (as $\eta \le \rho_0 < \inj_{\calM_r}(T_0)$), and $\widehat T_M$ is measurable ($Z$ is a polynomial in the data, and $\phi$ and $\Exp_{T_0}$ are continuous). We have $\E_{T_0}[\widehat\delta_M] = 0$ and $\E_{T_0}[\widehat\delta_M Z^\top] = \lambda^{-1/2}M$; since $S_V = \lambda^{1/2}Z^\top V$, this reads $\E_{T_0}[\langle \widehat\delta_M, W \rangle S_V] = W^\top M V$ for $V, W \in \R^p \cong \sfT_{T_0}\calM_r$. By Lemma~\ref{lem:dom-diff} and the notation of Lemma~\ref{lem:jacobi-A},
+\[
+  \frac{d}{ds}\Big|_{s=0}\E_{\alpha_V(s)}\bigl[\langle \Log_{\alpha_V(s)}(\widehat T_M), W(s) \rangle\bigr]
+  = W^\top\bigl(M - \Psi(M)\bigr)V,
+  \qquad
+  \Psi(M) := \E_{T_0}\bigl[A(\widehat T_M)\bigr].
+\]
+\emph{Fixed point.} By Lemma~\ref{lem:jacobi-A}, $\|A(\widehat T_M) - I_p\|_\op \le \frac{4}{\pi^2}\kappa_\rho^2\|\widehat\delta_M\|_F^2 \le \frac{4}{\pi^2}\kappa_\rho^2\eta^2 \le \frac{1}{2}$ pointwise, so $\Psi(\mathcal{K}) \subseteq \mathcal{K}$; and $\Psi$ is continuous on $\mathcal{K}$ by continuity of $A$ (Lemma~\ref{lem:jacobi-A}) and dominated convergence ($\|A(\widehat T_M)\|_\op \le \frac{3}{2}$). Since $\mathcal{K}$ is compact and convex, Brouwer's fixed-point theorem gives $M_\star \in \mathcal{K}$ with $\Psi(M_\star) = M_\star$, and $\widehat T := \widehat T_{M_\star}$ has all the stated properties. If $r = d$, the Euclidean ball $\{T' \in \calT : \|T' - T_0\|_F < \smin(T_0)\}$ lies in $\calM_r$ and is flat (Remark~\ref{rem:rauch-scope}), so $\Exp_{T_0}(v) = T_0 + v$ for $\|v\|_F < \smin(T_0)$, Jacobi fields along $\gamma_q$ are affine, $A \equiv \Id$, $\Psi \equiv I_p$ and $M_\star = I_p$; the bound $\|A - \Id\|_\op \le \frac{1}{2}$ then holds without the restriction $\eta \le \frac{\pi}{2\sqrt 2\,\kappa_\rho}$.
+\end{proof}
+
+\begin{lemma}[Expansion of $A(q)$ with a uniform remainder]\label{lem:jacobi-expansion}
+Let $\rho$, $\rho_0$, $\kappa_\rho$ and $A(q)$ be as in Lemma~\ref{lem:jacobi-A}, and for $v \in \sfT_{T_0}\calM_r$ let $J_v := R_{T_0}(\cdot, v)v$ be the Jacobi operator of Proposition~\ref{prop:complex-curv}(3). Put
+\[
+  K_1 := \max_{x \in \overline{B_{\rho_0}(T_0)}} \|(\nabla R)_x\|,
+  \qquad
+  \|(\nabla R)_x\| := \sup\bigl\{|\langle (\nabla_u R)(X, Y)Z, W \rangle| : u, X, Y, Z, W \in \sfT_x\calM_r \text{ unit}\bigr\},
+\]
+which is finite because the covariant derivative $\nabla R$ of the curvature tensor is continuous on $\calM_r$ and $\overline{B_{\rho_0}(T_0)}$ is compact. Then, for every $q \in \overline{B_{\rho_0}(T_0)}$, with $\delta_q := \Log_{T_0}(q)$,
+\begin{equation}\label{eq:jacobi-expansion}
+  A(q) = \Id - \frac{1}{3}J_{\delta_q} + \mathcal{D}(q),
+  \qquad
+  \|\mathcal{D}(q)\|_\op \le C_A\|\delta_q\|_F^3,
+  \qquad
+  C_A := \frac{K_1}{12} + \frac{\kappa_\rho^4\rho_0}{11}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $q = T_0$, then $\delta_q = 0$ and $A(q) = \Id$. Let $q \neq T_0$ and use the notation of the proof of Lemma~\ref{lem:jacobi-A} ($\gamma = \gamma_q$, $L = \|\delta_q\|_F$, $\theta = \kappa_\rho L < \frac{\pi}{2}$, $\mathcal{R}$, $Y$), with the parallel orthonormal frame chosen so that $E_a(0) = e_a$ for a fixed orthonormal basis $e_1, \dots, e_p$ of $\sfT_{T_0}\calM_r$; operators on $\sfT_{T_0}\calM_r$ are identified with their matrices in this basis. Then $\widetilde Y := Y\,Y(0)^{-1}$ solves $\widetilde Y'' + \mathcal{R}\widetilde Y = 0$ with $\widetilde Y(0) = I_p$ and $\widetilde Y(1) = 0$, its columns are the coordinate vectors of the Jacobi fields $J_{q, e_b}$, and $A(q) = -\widetilde Y'(0)$. Write $\widetilde Y(t) = (1 - t)I_p + Y_1(t)$. Then $Y_1'' = -\mathcal{R}\widetilde Y$ and $Y_1(0) = Y_1(1) = 0$, so, with the Green function $g(t, \tau) := \min\{t, \tau\}(1 - \max\{t, \tau\}) \ge 0$ of $-\frac{d^2}{dt^2}$ on $[0, 1]$ with Dirichlet conditions,
+\[
+  Y_1(t) = \int_0^1 g(t, \tau)\,\mathcal{R}(\tau)\widetilde Y(\tau)\,d\tau,
+  \qquad
+  A(q) = I_p - Y_1'(0) = I_p - \int_0^1 (1 - \tau)^2\mathcal{R}(\tau)\,d\tau - \int_0^1 (1 - \tau)\mathcal{R}(\tau)Y_1(\tau)\,d\tau,
+\]
+because $\partial_t g(0, \tau) = 1 - \tau$ for $\tau > 0$. By~\eqref{eq:R-range}, $\|\mathcal{R}(\tau)\|_\op \le \theta^2$. With $y_1 := \max_{[0, 1]}\|Y_1\|_\op$ and $\int_0^1 g(t, \tau)\,d\tau = \frac{t(1 - t)}{2} \le \frac{1}{8}$, we get $y_1 \le \frac{\theta^2}{8}(1 + y_1)$, i.e.\ $y_1 \le \frac{\theta^2}{8 - \theta^2}$, so the last integral has operator norm at most $\frac{\theta^2 y_1}{2} \le \frac{\theta^4}{2(8 - \theta^2)} \le \frac{\theta^4}{11}$, using $\theta^2 < \frac{\pi^2}{4}$. Next, $\mathcal{R}(0)$ is the matrix of $J_{\delta_q}$, because $E_a(0) = e_a$ and $\dot\gamma(0) = \delta_q$. Since $E_a$, $E_b$ and $\dot\gamma$ are parallel along $\gamma$, $\mathcal{R}_{ab}'(\tau) = \langle (\nabla_{\dot\gamma}R)(E_b, \dot\gamma)\dot\gamma, E_a \rangle$; as $\gamma(\tau) = \Exp_{T_0}(\tau\delta_q) \in \overline{B_{\rho_0}(T_0)}$ and $\|\dot\gamma\|_F = L$, this gives $\|\mathcal{R}'(\tau)\|_\op \le K_1 L^3$ and $\|\mathcal{R}(\tau) - \mathcal{R}(0)\|_\op \le K_1 L^3\tau$. With $\int_0^1 (1 - \tau)^2\,d\tau = \frac{1}{3}$ and $\int_0^1 \tau(1 - \tau)^2\,d\tau = \frac{1}{12}$ we obtain
+\[
+  \Bigl\|A(q) - I_p + \frac{1}{3}\mathcal{R}(0)\Bigr\|_\op \le \frac{K_1 L^3}{12} + \frac{\kappa_\rho^4 L^4}{11} \le C_A L^3,
+\]
+since $L \le \rho_0$. This is~\eqref{eq:jacobi-expansion}.
+\end{proof}
+
+\begin{corollary}[Non-emptiness of the estimator class of Theorem~\ref{thm:smith-boumal}]\label{cor:sb-nonempty}
+Fix $m$, $r$, $T_0$, $\sigma$, $\rho$, $\rho_0$ as in Theorem~\ref{thm:rauch-crlb}, and let $p$, $\lambda = \lambda_n$ and $R = R_n$ be as in Proposition~\ref{prop:fo-nonempty}. There is $n_0$ such that~\eqref{eq:nonempty-cond} holds for all $n \ge n_0$. For $n \ge n_0$, let $\widehat T_n$ be the estimator of Proposition~\ref{prop:fo-nonempty} and $\delta_n := \Log_{T_0}(\widehat T_n)$. Then $(\widehat T_n)_{n \ge n_0}$ satisfies the hypotheses of Theorem~\ref{thm:smith-boumal}: each $\widehat T_n$ is measurable with values in $\overline{B_{\rho_0}(T_0)}$ and satisfies~\eqref{eq:fo-unbiased} for every unit $V \in \sfT_{T_0}\calM_r$; moreover $\E_{T_0}[\|\delta_n\|_F^2] > 0$ and
+\[
+  \E_{T_0}[\|\delta_n\|_F^3] \le 3R_n\lambda_n^{-1/2}\,\E_{T_0}[\|\delta_n\|_F^2],
+  \qquad
+  3R_n\lambda_n^{-1/2} \le 3\sigma\sqrt{\frac{2d^*(p^2 + 2p + 3pd^*)}{n}} \longrightarrow 0,
+\]
+so that $\E_{T_0}[\|\delta_n\|_F^3] = o(\E_{T_0}[\|\delta_n\|_F^2])$ as $n \to \infty$.
+\end{corollary}
+\begin{proof}
+With $m$, $d$, $r$, $T_0$, $\sigma$, $\rho$, $\rho_0$ fixed, $p$ and $\eta$ do not depend on $n$, while the left-hand side of~\eqref{eq:nonempty-cond} equals $18(p^2 + 2p + 3pd^*/n)\sigma^2 d^*/n \to 0$; this gives $n_0$. For $n \ge n_0$, Proposition~\ref{prop:fo-nonempty} shows that $\widehat T_n$ is measurable with values in $\overline{B_\eta(T_0)} \subseteq \overline{B_{\rho_0}(T_0)}$, that $\E_{T_0}[\delta_n] = 0$, and that the derivative condition holds for all $V, W$; for $W := V$ (so that $W(s) = \dot\alpha_V(s)$) it is~(b) of~\eqref{eq:fo-unbiased}. The proof of Proposition~\ref{prop:fo-nonempty} gives $\|\delta_n\|_F \le 3R_n\lambda_n^{-1/2}$ pointwise, hence $\|\delta_n\|_F^3 \le 3R_n\lambda_n^{-1/2}\|\delta_n\|_F^2$; moreover $R_n^2 = 2(p^2 + 2p + 3pd^*/n) \le 2(p^2 + 2p + 3pd^*)$ and $\lambda_n^{-1} = \sigma^2 d^*/n$. Finally, $\E_{T_0}[\delta_n Z^\top] = \lambda_n^{-1/2}M_\star \neq 0$ because $\|M_\star - I_p\|_\op \le \frac{1}{2}$, so $\delta_n$ is not almost surely $0$ and $\E_{T_0}[\|\delta_n\|_F^2] > 0$.
+\end{proof}
+
+\section{Lean 4 Formalization, Kernel Audit, and Companion Scripts}\label{sec:lean}
+
+Every theorem and witness marked \emph{Lean-verified} in Table~\ref{tab:roadmap} is formalized from scratch and kernel-verified in Lean~4.27.0 (\code{x86\_64-w64-windows-gnu}, commit \hashcode{db93fe1608548721853390a10cd40580fe7d22ae}, Release) against Mathlib~v4.27.0 in the standalone file \code{Proof.lean} (13,247 lines, 809,540 bytes, SHA-256 \hashcode{0f2ea7a1db877bbd492d047f7fbf6013564bf51b78725f055beafc7092801eca}), the witnesses as existence statements and the lemmas as internal lemmas (see below).
+
+\emph{Availability and scope of the check.} The Lean source \code{Proof.lean} is publicly available, together with the Lake project files pinning the Lean and Mathlib versions and the scripts listed in Section~\ref{subsec:ancillary}, at \companionrepo.
+The kernel and axiom check summarized in Table~\ref{tab:lean-audit} was produced by the author's local build script and is not reproduced in this document; readers can re-run \code{\#print axioms} on the main declaration. The formalization certifies, as stated in Lean, the seven conjuncts of the master theorem (the tangent-space identity of Lemma~\ref{lem:tucker-geom}(3); Theorem~\ref{thm:second-fund-form} without the block formula~\eqref{eq:ricci-exact}; Theorems~\ref{thm:curv-envelope}, \ref{thm:rank1}, \ref{thm:part1} and~\ref{thm:part2}; curve statements for real-analytic curves only) and the existence statements of the three witness theorems. Propositions~\ref{prop:feasibility}, \ref{prop:complex-curv} and~\ref{prop:part2-analytic}, Proposition~\ref{prop:breakdown-witnesses}(3), the formula~\eqref{eq:ricci-exact}, Remark~\ref{rem:sharp-conj}, the explicit witness values, and Section~\ref{sec:manifold-crlb} are not formalized.
+
+\subsection{Formalization Architecture and Axiom Audit}\label{subsec:lean-audit}
+
+To keep the formalization completely self-contained and immune to library-level abstraction mismatches, \code{Proof.lean} constructs the entire geometric and probabilistic stack directly in finite-dimensional Euclidean tensor space \code{Tensor d} (defined as $(\forall j : \mathrm{Fin}\,m,\; \mathrm{Fin}(d_j)) \to \R$):
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+  \item \emph{Geometry without heavy manifold boilerplate:} \code{tuckerManifold r} is defined literally via \code{modeRank j T = r j}; \code{sigmaMin} is defined variationally on $\col(\mat_j(T))$; \code{tangentSpace} is proved equal to the exact set of real-analytic curve velocities \code{geometricTangentSet}; and \code{secondFundForm} is proved gauge-independent and equal to \code{projNormal r T\_0 (deriv (deriv gamma) 0)} for every real-analytic curve $\gamma$ in $\calM_r$ through $T_0$. (The curve predicate \code{IsSmoothCurveIn} is \code{ContDiff}~$\R$~$\top$, which in this Mathlib means $C^\omega$, not $C^\infty$.) The Lean \code{secondFundForm} is defined by the closed-form gauge formula~\eqref{eq:sff-closed} for a Tucker decomposition fixed by a choice function (the phrase ``defined intrinsically by polarizing the normal acceleration'' in its docstring describes the identity proved in Conjunct~(4), not the definition), and the Lean \code{sectionalCurvature} is the unnormalized Gauss expression $\langle \II_{T_0}(V, V), \II_{T_0}(W, W) \rangle - \|\II_{T_0}(V, W)\|_F^2$. This equals $K_{T_0}(V, W)$ for orthonormal $V, W$ and $K_{T_0}(V, W)(1 - \langle V, W \rangle^2)$ for linearly independent unit $V, W$; Conjuncts~(6)--(7) bound it for all unit $V, W$, which gives Theorems~\ref{thm:curv-envelope}(2) and~\ref{thm:rank1} for orthonormal pairs and hence, since $K_{T_0}$ depends only on the plane, for all linearly independent pairs. Curvature tensors (\code{riemannCurvature}, \code{sectionalCurvature}, \code{ricciCurvature}) are defined via the Gauss equation~\eqref{eq:gauss-eq}--\eqref{eq:mean-ricci-def} in terms of \code{secondFundForm}.
+  \item \emph{Self-contained Daniell--Lebesgue integration and Gaussian model:} \code{Proof.lean} constructs $n$-dimensional Lebesgue integration (\code{upperInt}, \code{IsLebInt}, and \code{lebInt}) from countable covers by half-open boxes $\prod_{t=1}^n [a_t, b_t)$, proves Heine--Borel exactness and unique limits, builds the normalized Gaussian density \code{gaussDens} from the Maclaurin series \code{realExp}, and proves that \code{IsL2} at $(T_0, \sigma)$ guarantees \code{g} is integrable against \code{obsDens} at $(T, \sigma, \omega)$ for every $T \in \calT$ via \code{likelihoodRatio\_\allowbreak isL2}.
+  \item \emph{Zero-DCT statistical bounds:} Part~I uses the Chapman--Robbins finite-difference limit along \code{polyCurve}, and Part~II uses the tangentially-corrected polynomial surface \code{corrPolySurface} and the $\mathbb{Z}/2 \times \mathbb{Z}/2$ parity-jet algebra \code{HasParityJet} applied directly to the closed-form likelihood-ratio Gram kernel \code{gramKernel}.
+\end{enumerate}
+
+The master seven-conjunct theorem \code{SolveAll.\allowbreak Tucker\allowbreak Manifold\allowbreak IntrinsicCRLB} (lines~13171--13247) and the three complementary witness theorems in namespace \code{SolveAll.\allowbreak Tucker\allowbreak Manifold\allowbreak IntrinsicCRLB} were checked by the author's local build script on 5~December 2026 (Lean exit code~$0$; no \code{sorry} warning, panic, static issue or axiom issue reported); this check is not reproduced in this document:
+\begin{itemize}[leftmargin=1.5em]
+  \item Zero occurrences of \code{sorry}, \code{admit}, custom \code{axiom}, \code{native\_\allowbreak decide}, \code{unsafe}, \code{partial}, \code{implemented\_\allowbreak by}, \code{extern}, \code{opaque}, \code{set\_\allowbreak option}, \code{macro}, \code{elab}, \code{syntax}, \code{notation}, \code{Lean.\allowbreak of\allowbreak ReduceBool}, or \code{Lean.\allowbreak trust\allowbreak Compiler} anywhere in \code{Proof.lean} (the sole \code{attribute} declaration is \code{attribute [irreducible] lebInt} at line~6466).
+  \item Zero excess binders across all 13 outer binders and all inner universal binder groups across the 7 conjuncts. The global-unbiasedness hypothesis (\code{IsL2} $\wedge$ \code{IsUnbiased}) of Conjunct~(3) is satisfiable, for instance by the Horvitz--Thompson estimator $\frac{d^*}{n}\sum_{t=1}^n I_{\omega_t} Y_t$; this non-vacuity fact is not part of \code{Proof.lean}.
+  \item Exact \code{\#print axioms} output for \code{SolveAll.\allowbreak Tucker\allowbreak Manifold\allowbreak IntrinsicCRLB} and all three complementary witness declarations: strictly the three standard Lean/Mathlib axioms \code{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+(Lean~4.27.0 emitted four benign informational \code{Try this: [apply] ring\_nf} hints from internal tactic calls while exiting with code~$0$ and verifying the kernel proof terms completely.)
+
+The three witness theorems are existence statements ($\exists\, T_0, V, W$, respectively $\exists\, T_0, I, c$); the specific tensors of Proposition~\ref{prop:breakdown-witnesses}(1)--(2) and Proposition~\ref{prop:strict-tightening} and the explicit constant $c(n, \sigma)$ appear in their proofs but not in their statements, so these explicit values are established analytically in this paper, not by the Lean statements.
+
+Table~\ref{tab:lean-audit} records all kernel-audited top-level declarations together with the internal theorems invoked by the proof of \code{SolveAll.\allowbreak Tucker\allowbreak Manifold\allowbreak IntrinsicCRLB}.
+
+\begin{table}[ht!]
+\centering
+\caption{Kernel-audited Lean~4 declarations (\code{Proof.lean}, Lean~4.27.0, SHA-256 \hashcode{0f2ea7a1...}) and cross-reference to manuscript results. Rows~1--4 are the declarations whose axioms were printed by the author's build script; rows~5--19 are internal theorems invoked directly inside their proofs.}\label{tab:lean-audit}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{6.0cm}p{1.2cm}p{2.5cm}p{4.6cm}@{}}
+\toprule
+Lean declaration & Line & Paper reference & Kernel / axiom status \\
+\midrule
+\code{SolveAll.TuckerManifoldIntrinsicCRLB} & L13171 & Master (7 conj.) & \code{propext, Classical.choice, Quot.sound} \\
+\code{...\allowbreak positive\_\allowbreak sectionalCurvature\_\allowbreak witness} & L12294 & Prop.~\ref{prop:breakdown-witnesses}(1) & \code{propext, Classical.choice, Quot.sound} \\
+\code{...\allowbreak strict\_\allowbreak curvature\_\allowbreak tightening\_\allowbreak witness} & L12537 & Prop.~\ref{prop:strict-tightening} & \code{propext, Classical.choice, Quot.sound} \\
+\code{...\allowbreak swijsen\_\allowbreak bound\_\allowbreak failure\_\allowbreak witness} & L13111 & Prop.~\ref{prop:breakdown-witnesses}(2) & \code{propext, Classical.choice, Quot.sound} \\
+\midrule
+\code{exists\_\allowbreak tuckerDecomp} & L936 & Lem.~\ref{lem:tucker-geom}(1) & Invoked by Conjuncts~(1)--(7) \\
+\code{sigmaMin\_\allowbreak pos} & L713 & Lem.~\ref{lem:tucker-geom}(1) & Invoked by Conjuncts~(3), (6) \\
+\code{polyCurve\_\allowbreak isSmoothCurveIn} & L1752 & Lem.~\ref{lem:tucker-geom}(3) & Invoked by Conjuncts~(1), (3), (4) \\
+\code{mem\_\allowbreak tangentSpace\_\allowbreak iff\_\allowbreak geometric} & L2583 & Lem.~\ref{lem:tucker-geom}(3) & Invoked by Conjunct~(4) \\
+\code{secondFundForm\_\allowbreak eq\_\allowbreak gauge} & L3260 & Thm.~\ref{thm:second-fund-form}(1) & Invoked by Conjuncts~(3)--(7) \\
+\code{secondFundForm\_\allowbreak eq\_\allowbreak normal\_\allowbreak accel} & L3372 & Thm.~\ref{thm:second-fund-form}(1) & Invoked by Conjunct~(4) \\
+\code{tuckerManifold\_\allowbreak minimal} & L3450 & Thm.~\ref{thm:second-fund-form}(2) & Invoked by Conjunct~(5) \\
+\code{tuckerManifold\_\allowbreak ricci\_\allowbreak nonpos} & L3682 & Thm.~\ref{thm:second-fund-form}(3) & Invoked by Conjunct~(5) \\
+\code{sum\_\allowbreak pair\_\allowbreak sym\_\allowbreak sq\_\allowbreak le} & L3696 & Lem.~\ref{lem:pair-sym} & Invoked by \code{secondFundForm\_\allowbreak normSq\_\allowbreak le} \\
+\code{secondFundForm\_\allowbreak normSq\_\allowbreak le} & L3783 & Thm.~\ref{thm:curv-envelope}(1) & Invoked by Conjunct~(6) \\
+\code{sectionalCurvature\_\allowbreak bounds} & L4376 & Thm.~\ref{thm:curv-envelope}(2) & Invoked by Conjunct~(6) \\
+\code{riemannCurvature\_\allowbreak bound} & L4409 & Thm.~\ref{thm:curv-envelope}(3) & Invoked by Conjunct~(6) \\
+\code{firstOrder\_\allowbreak crlb\_\allowbreak locallyUnbiased}, \code{firstOrder\_\allowbreak crlb\_\allowbreak attained} & L9186, L9681 & Thm.~\ref{thm:part1}(1)--(2) & Invoked by Conjuncts~(1)--(2) \\
+\code{secondOrder\_\allowbreak bhattacharyya\_\allowbreak crlb} & L11486 & Thm.~\ref{thm:part2} & Invoked by Conjunct~(3) \\
+\code{rankOne\_\allowbreak sectionalCurvature\_\allowbreak bounds} & L11681 & Thm.~\ref{thm:rank1} & Invoked by Conjunct~(7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Companion Computational Scripts}\label{subsec:ancillary}
+
+Seven standalone Python exploration and exact-arithmetic verification scripts are available in the directory \code{scripts/} of the companion repository \companionrepo{} for reproducibility: \code{scout.py} (403 lines), \code{explore.py} (1,162 lines), \code{probe\_\allowbreak curvature\_\allowbreak sharpness.py} (328 lines), \code{test\_\allowbreak complex\_\allowbreak segre\_\allowbreak witness.py} (214 lines), \code{verify\_\allowbreak edge\_\allowbreak cases.py} (115 lines), \code{verify\_\allowbreak ce.py} (529 lines, exact SymPy rational checker), and \code{test\_\allowbreak general\_\allowbreak rank\_\allowbreak ustat.py} (178 lines). All seven pass \code{py\_compile} cleanly under Python~3.14; none plays any logical role in the mathematical proofs of Sections~\ref{sec:geometry}--\ref{sec:manifold-crlb} or in the Lean~4 kernel verification of \code{Proof.lean}.
+
+\section*{AI use and verification statement}
+{\emergencystretch=1.5em The mathematical arguments, the Lean~4 formalization \code{Proof.lean}, the scripts \code{scout.py}, \code{explore.py}, \code{probe\_\allowbreak curvature\_\allowbreak sharpness.py}, \code{test\_\allowbreak complex\_\allowbreak segre\_\allowbreak witness.py}, \code{verify\_\allowbreak edge\_\allowbreak cases.py}, \code{verify\_\allowbreak ce.py} and \code{test\_\allowbreak general\_\allowbreak rank\_\allowbreak ustat.py}, and drafts of this manuscript were produced by Google Gemini~4 Neon (via Google Antigravity agents) working under the author's direction. Anthropic Claude (Claude Opus~5.5) was used for read-only mathematical, statement-fidelity and citation audits and for applying the resulting corrections. AI systems are not authors of this work. The Lean proofs were checked by the Lean kernel as described in Section~\ref{sec:lean}; Propositions~\ref{prop:feasibility}, \ref{prop:complex-curv} and~\ref{prop:part2-analytic}, Proposition~\ref{prop:breakdown-witnesses}(3), the formula~\eqref{eq:ricci-exact}, the explicit witness values, and Section~\ref{sec:manifold-crlb} are not machine-checked. The author has read the manuscript and checked the Lean statements of Theorems~\ref{thm:second-fund-form}, \ref{thm:curv-envelope}, \ref{thm:rank1}, \ref{thm:part1} and~\ref{thm:part2} against the paper. The author takes full responsibility for the content.\par}
+
+\par\medskip\noindent\href{https://hexagonmath.org/2612.01057v1}{Original version on Hexagon.}\par\medskip
+\begin{thebibliography}{20}
+
+\bibitem{ArnoldJahnke2014}
+A.~Arnold and T.~Jahnke,
+\emph{On the approximation of high-dimensional differential equations in the hierarchical Tucker format},
+BIT Numer.\ Math.\ \textbf{54} (2014), no.~2, 305--341,
+doi:\url{10.1007/s10543-013-0444-2}.
+
+\bibitem{Boumal2013}
+N.~Boumal,
+\emph{On intrinsic Cram\'er--Rao bounds for Riemannian submanifolds and quotient manifolds},
+IEEE Trans.\ Signal Process.\ \textbf{61} (2013), no.~7, 1809--1821,
+doi:\url{10.1109/TSP.2013.2242068}.
+
+\bibitem{Boumal2014}
+N.~Boumal,
+\emph{Optimization and estimation on manifolds},
+Ph.D.\ thesis, Universit\'e catholique de Louvain, 2014.
+
+\bibitem{CalisEtAl2025}
+M.~Calis, M.~Mischi, A.-J.~van der Veen, R.~T.~Rajan, and B.~Hunyadi,
+\emph{Constrained Cram\'er--Rao bound for higher-order singular value decomposition},
+IEEE Open J.\ Signal Process.\ \textbf{6} (2025), 1048--1055,
+doi:\url{10.1109/OJSP.2025.3607278}.
+
+\bibitem{DoLozano2026}
+H.~Do and A.~Lozano,
+\emph{Cram\'er--Rao bound for arbitrarily constrained sets},
+preprint, \url{https://arxiv.org/abs/2601.19539} (27 January 2026).
+
+\bibitem{FepponLermusiaux2018}
+F.~Feppon and P.~F.~J.~Lermusiaux,
+\emph{A geometric approach to dynamical model order reduction},
+SIAM J.\ Matrix Anal.\ Appl.\ \textbf{39} (2018), no.~1, 510--538,
+doi:\url{10.1137/16M1095202}
+(preprint: \url{https://arxiv.org/abs/1705.08521}).
+
+\bibitem{GormanHero1990}
+J.~D.~Gorman and A.~O.~Hero,
+\emph{Lower bounds for parametric estimation with constraints},
+IEEE Trans.\ Inform.\ Theory \textbf{36} (1990), no.~6, 1285--1301,
+doi:\url{10.1109/18.59929}.
+
+\bibitem{HeatonEtAl2023}
+A.~Heaton, K.~Kozhasov, and L.~Venturello,
+\emph{Minimality of tensors of fixed multilinear rank},
+Linear Multilinear Algebra \textbf{71} (2023), no.~8, 1364--1377,
+doi:\url{10.1080/03081087.2022.2062274}
+(preprint: \url{https://arxiv.org/abs/2007.08909}).
+
+\bibitem{HeidelSchulz2018}
+G.~Heidel and V.~Schulz,
+\emph{A Riemannian trust-region method for low-rank tensor completion},
+Numer.\ Linear Algebra Appl.\ \textbf{25} (2018), no.~6, e2175,
+doi:\url{10.1002/nla.2175}
+(preprint: \url{https://arxiv.org/abs/1703.10019}).
+
+\bibitem{Jacobsson2025}
+S.~Jacobsson,
+\emph{A homogeneous geometry of low-rank tensors},
+preprint, \url{https://arxiv.org/abs/2512.13594} (15 December 2025).
+
+\bibitem{JacobssonEtAl2025}
+S.~Jacobsson, R.~Vandebril, J.~Van der Veken, and N.~Vannieuwenhoven,
+\emph{Approximating maps into manifolds with lower curvature bounds},
+BIT Numer.\ Math.\ \textbf{65} (2025), no.~3, 37,
+doi:\url{10.1007/s10543-025-01080-x}
+(preprint: \url{https://arxiv.org/abs/2403.16785}, v2).
+
+\bibitem{KochLubich2010}
+O.~Koch and C.~Lubich,
+\emph{Dynamical tensor approximation},
+SIAM J.\ Matrix Anal.\ Appl.\ \textbf{31} (2010), no.~5, 2360--2375,
+doi:\url{10.1137/09076578X}.
+
+\bibitem{KressnerEtAl2014}
+D.~Kressner, M.~Steinlechner, and B.~Vandereycken,
+\emph{Low-rank tensor completion by Riemannian optimization},
+BIT Numer.\ Math.\ \textbf{54} (2014), no.~2, 447--468,
+doi:\url{10.1007/s10543-013-0455-z}.
+
+\bibitem{Krishnan2025}
+S.~R.~Krishnan,
+\emph{Improving Cram\'er--Rao bound and its variants: An extrinsic geometry perspective},
+preprint, \url{https://arxiv.org/abs/2509.17886} (2025).
+
+\bibitem{LiSimchiLeviSun2026}
+J.~Li, D.~Simchi-Levi, and W.~W.~Sun,
+\emph{LLM evaluation as tensor completion: Low-rank structure and semiparametric efficiency},
+preprint, \url{https://arxiv.org/abs/2604.05460} (v2, 3 September 2026).
+
+\bibitem{MaXia2026}
+W.~Ma and D.~Xia,
+\emph{Statistical inference in tensor completion: Optimal uncertainty quantification and statistical-to-computational gaps},
+Ann.\ Statist.\ \textbf{54} (2026), no.~3, 1540--1565,
+doi:\url{10.1214/25-AOS2617}
+(preprint: \url{https://arxiv.org/abs/2410.11225}, v2).
+
+\bibitem{ShangLiChen2026}
+J.~Shang, J.~Li, and Y.~Chen,
+\emph{Uncertainty quantification for noisy low-tubal-rank tensor completion},
+preprint, \url{https://arxiv.org/abs/2604.10353} (2026).
+
+\bibitem{Smith2005}
+S.~T.~Smith,
+\emph{Covariance, subspace, and intrinsic Cram\'er--Rao bounds},
+IEEE Trans.\ Signal Process.\ \textbf{53} (2005), no.~5, 1610--1630,
+doi:\url{10.1109/TSP.2005.845428}.
+
+\bibitem{SolveAllTuckerCRLB}
+SolveAll Open Problems,
+\emph{General-rank intrinsic Cram\'er--Rao lower bound on Tucker manifolds},
+\url{https://solveall.org/problem/general-rank-intrinsic-cramrrao-lower-bound-on-tucker-manifolds} (login required; accessed 2026; the problem statement is paraphrased in Section~\ref{sec:intro}).
+
+\bibitem{StoicaNg1998}
+P.~Stoica and B.~C.~Ng,
+\emph{On the Cram\'er--Rao bound under parametric constraints},
+IEEE Signal Process.\ Lett.\ \textbf{5} (1998), no.~7, 177--179,
+doi:\url{10.1109/97.700921}.
+
+\bibitem{Swijsen2022}
+L.~Swijsen,
+\emph{Tensor decompositions and Riemannian optimization},
+Ph.D.\ thesis, KU Leuven, 2022.
+
+\bibitem{SwijsenEtAl2022}
+L.~Swijsen, J.~Van der Veken, and N.~Vannieuwenhoven,
+\emph{Tensor completion using geodesics on Segre manifolds},
+Numer.\ Linear Algebra Appl.\ \textbf{29} (2022), no.~6, e2446,
+doi:\url{10.1002/nla.2446}.
+
+\bibitem{XuChenHan2025}
+K.~Xu, E.~Chen, and Y.~Han,
+\emph{Statistical inference for low-rank tensor models},
+preprint, \url{https://arxiv.org/abs/2501.16223} (2025).
+
+\end{thebibliography}
+
+\end{document}

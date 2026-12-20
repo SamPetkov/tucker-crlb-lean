@@ -1,5 +1,7 @@
 # Lean 4 formalization and scripts for general-rank Cramér–Rao bounds and curvature on Tucker manifolds
 
+[Hexagon 2612.01057v1](https://hexagonmath.org/2612.01057v1) · [Single-column PDF](reading-edition/main.pdf) · [LaTeX source](reading-edition/main.tex)
+
 Companion repository for the preprint *General-Rank Intrinsic Cramér–Rao Lower Bounds and
 Curvature Geometry on Tucker Manifolds* (Samuil Petkov).
 
